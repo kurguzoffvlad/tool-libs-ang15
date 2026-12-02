@@ -131,8 +131,64 @@ export class DynamicFormComponent implements OnInit {
 
 	/** ----------------------------------------------------------------------------------------------------------*/
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	onSubmited(event: MouseEvent): void {
+		if (this.passportForm.invalid) {
+			this.formState.submitted = true;
+			this.passportForm.markAllAsTouched();
+
+			return;
+		}
+		console.log('Форма отправлена', this.passportForm.value);
+	}
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	onSave(event: MouseEvent): void {
+		if (this.passportForm.invalid) {
+			this.formState.submitted = true;
+			this.passportForm.markAllAsTouched();
+			return;
+		}
+		console.log('Сохранить', this.passportForm.value);
+	}
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	onCancel(event: MouseEvent): void {
+		this.passportForm.reset();
+	}
+
 	public initFields() {
 		this.fields = [
+			// Группа из двух кнопок
+			{
+				controlType: 'group',
+				fieldName: 'buttonsGroup',
+				name: 'buttonsGroup',
+				label: 'Действия',
+				control: new FormControl(''),
+				classList: ['form__field-group-buttons'],
+				fields: [
+					{
+						controlType: 'button',
+						label: 'Сохранить',
+						control: new FormControl(),
+						classList: ['btn-save'],
+						onClick: (event: MouseEvent) => this.onSave(event),
+					},
+					{
+						controlType: 'button',
+						label: 'Отмена',
+						control: new FormControl(),
+						classList: ['btn-cancel'],
+						onClick: (event: MouseEvent) => this.onCancel(event),
+					},
+				],
+			},
+			{
+				controlType: 'button',
+				label: 'Отправить',
+				control: new FormControl(),
+				classList: ['form__field-button'],
+				onClick: (event: MouseEvent) => this.onSubmited(event),
+			},
 			// 1. Текстовое поле
 			{
 				control: new FormControl('Мое текстовое поле'),
@@ -153,7 +209,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 3. Числовое поле
 			{
-				control: new FormControl(12345),
+				control: new FormControl(12345, [Validators.required, Validators.pattern(/^-?\d*\.?\d*$/)]),
 				fieldName: 'numberField',
 				name: 'numberField',
 				controlType: 'number',
@@ -170,7 +226,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 5. Email
 			{
-				control: new FormControl('test@example.com'),
+				control: new FormControl('testexamplecom', [Validators.required, Validators.email]),
 				fieldName: 'emailField',
 				name: 'emailField',
 				controlType: 'email',

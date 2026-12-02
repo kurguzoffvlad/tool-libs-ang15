@@ -4,7 +4,6 @@
 	display: flex;
 	justify-content: center;
 
-	/* Общая обёртка формы */
 	form {
 		margin: 10px;
 		padding: 10px;
@@ -14,7 +13,6 @@
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 	}
 
-	/* Блоки полей */
 	.form-group {
 		display: flex;
 		flex-direction: column;
@@ -42,20 +40,17 @@
 		box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 	}
 
-	/* Подсветка невалидного поля (Angular добавляет класс ng-invalid) */
 	.form-control.ng-invalid.ng-touched {
 		border-color: #e5484d;
 		background: #fff5f5;
 	}
 
-	/* Сообщения об ошибках */
 	.error {
 		margin-top: 4px;
 		font-size: 12px;
 		color: #e5484d;
 	}
 
-	/* Карточка одного контакта */
 	.contact-item {
 		padding: 16px;
 		margin-bottom: 16px;
@@ -73,7 +68,6 @@
 		color: #444;
 	}
 
-	/* Кнопки */
 	button {
 		cursor: pointer;
 		font-size: 14px;
@@ -117,7 +111,6 @@
 		background: #fee2e2;
 	}
 
-	/* Панель действий */
 	.actions {
 		display: flex;
 		justify-content: space-between;
@@ -125,3 +118,4 @@
 		margin-top: 8px;
 	}
 }
+
