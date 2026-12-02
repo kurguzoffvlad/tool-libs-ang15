@@ -124,11 +124,4 @@
 		gap: 12px;
 		margin-top: 8px;
 	}
-
-	.form-grid ::ng-deep tool-df {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 16px;
-		align-items: start;
-	}
 }
