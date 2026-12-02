@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Subject } from 'rxjs';
 
 import { ToolConfigToLibAng15Service } from 'tool-config-to-lib-ang15';
 import { isLogLocalhost } from 'tool-log';
@@ -13,7 +12,7 @@ import { isLogLocalhost } from 'tool-log';
 	templateUrl: './config.component.html',
 	styleUrls: ['./config.component.scss'],
 })
-export class ConfigComponent implements OnInit, OnDestroy {
+export class ConfigComponent implements OnInit {
 	/** URL API, полученный из библиотеки. */
 	public apiUrl: string = '';
 
@@ -25,9 +24,6 @@ export class ConfigComponent implements OnInit, OnDestroy {
 
 	/** Форма калькулятора. */
 	public form!: FormGroup;
-
-	/** Поток для отписки от Observable. */
-	private readonly _destroy$ = new Subject<void>();
 
 	/**
 	 * @param _lib Сервис конфигурации из библиотеки.
@@ -60,11 +56,5 @@ export class ConfigComponent implements OnInit, OnDestroy {
 		const { a, b } = this.form.value;
 
 		this.addResult = this._lib.cfg.add(Number(a), Number(b));
-	}
-
-	/** Отписка от потоков. */
-	public ngOnDestroy(): void {
-		this._destroy$.next();
-		this._destroy$.complete();
 	}
 }
