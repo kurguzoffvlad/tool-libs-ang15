@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 
@@ -14,8 +14,15 @@ import { AppComponent } from './app.component';
 import { ToolTemplatesAng15Module } from 'tool-templates-ang15';
 import { ToolDynamicComponentAng15Module } from 'tool-dynamic-component-ang15';
 
+import { MfeConfigService } from "./services/mfe-config.service";
+
 import { ToolModalInfoAng15Module } from "tool-modal-info-ang15";
-import { UiConfigModule } from "./modules/interfaces/core.module";
+import { UiConfigModule } from "./modules/interfaces/core.module"
+
+// 1. Фабричная функция должна быть ЗДЕСЬ (вне класса)
+export function initMfeConfig(configService: MfeConfigService) {
+	return () => configService.loadManifest();
+}
 
 @NgModule({
 	declarations: [
@@ -32,7 +39,15 @@ import { UiConfigModule } from "./modules/interfaces/core.module";
 		ToolTemplatesAng15Module,
 		ToolModalInfoAng15Module
 	],
-	providers: [ provideToolScreenConfig(
+	providers: [
+		MfeConfigService,
+		{
+			provide: APP_INITIALIZER,
+			useFactory: initMfeConfig, // 2. Используем её здесь
+			deps: [MfeConfigService],
+			multi: true
+		},
+		provideToolScreenConfig(
 		{
 			devices:
 				{

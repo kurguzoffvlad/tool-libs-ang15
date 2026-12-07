@@ -62,12 +62,21 @@ const routes: Routes = [
 	},
 	{
 		path: 'tool-microfrontend',
-		loadChildren: () =>
-			loadRemoteModule({
+		loadChildren: () => {
+			// Берём адрес из глобальной переменной, которую установил APP_INITIALIZER
+			const remoteUrl = (window as any).__MFE_REMOTE_ENTRY__;
+
+			if (!remoteUrl) {
+				console.error('URL для mfe1 не найден в window.__MFE_REMOTE_ENTRY__');
+				return Promise.reject('URL not found');
+			}
+
+			return loadRemoteModule({
 				type: 'module',
-				remoteEntry: 'http://localhost:4201/remoteEntry.js',
+				remoteEntry: remoteUrl,
 				exposedModule: './AppModule',
-			}).then((m) => m.AppModule), // ОБЯЗАТЕЛЬНО m.ConfigModule
+			}).then((m) => m.AppModule);
+		},
 	},
 
 	{ path: '**', redirectTo: 'tool-config-to-lib' },
