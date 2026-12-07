@@ -136,11 +136,13 @@ import { Component } from '@angular/core';
 })
 export class ConfigComponent {
 	notifyShell() {
+		// 1. Создаем кастомное событие
 		const customEvent = new CustomEvent('mfe1-saved', {
 			detail: { message: 'Данные из mfe1 успешно сохранены!', timestamp: Date.now() },
-			bubbles: true,
-			composed: true
+			bubbles: true, // Важно! Позволяет событию "всплывать" вверх по DOM-дереву
+			composed: true // Позволяет событию проходить сквозь границы Shadow DOM (если они есть)
 		});
+		// 2. Отправляем его от какого-нибудь элемента (или от window/document)
 		window.dispatchEvent(customEvent);
 	}
 }
@@ -148,32 +150,37 @@ export class ConfigComponent {
 
 **2. Подписка на событие в `shell`**
 В главном компоненте хоста слушаем это событие:
+
 ```typescript
 // projects/shell/src/app/app.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 
-@Component({ ... })
+@Component({...})
 export class AppComponent implements OnInit, OnDestroy {
-  private mfe1Handler = (event: Event) => {
-    const customEvent = event as CustomEvent;
-    console.log('Shell получил:', customEvent.detail);
-    alert(customEvent.detail.message);
-  };
+	// Важно сохранить ссылку на функцию, чтобы потом отписаться
+	private mfe1Handler = (event: Event) => {
+		const customEvent = event as CustomEvent;
+		console.log('Shell получил:', customEvent.detail);
+		alert(customEvent.detail.message); // Показываем уведомление
+	};
 
-  ngOnInit() {
-    window.addEventListener('mfe1-saved', this.mfe1Handler);
-  }
+	ngOnInit() {
+		// Подписываемся на событие
+		window.addEventListener('mfe1-saved', this.mfe1Handler);
+	}
 
-  ngOnDestroy() {
-    window.removeEventListener('mfe1-saved', this.mfe1Handler);
-  }
+	ngOnDestroy() {
+		// Обязательно отписываемся, чтобы не было утечек памяти!
+		window.removeEventListener('mfe1-saved', this.mfe1Handler);
+	}
 }
 ```
 
 **3. Обмен данными в обратную сторону**
 `shell` также может отправлять события для `mfe1`:
 ```typescript
-// В shell: window.dispatchEvent(new CustomEvent('theme-changed', { detail: 'dark' }));
+// В shell:
+window.dispatchEvent(new CustomEvent('theme-changed', { detail: 'dark' }));
 
 // В mfe1:
 window.addEventListener('theme-changed', (e: any) => {
