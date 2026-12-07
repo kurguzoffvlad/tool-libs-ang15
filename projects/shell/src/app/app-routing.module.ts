@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { loadRemoteModule } from "@angular-architects/module-federation";
 
 const routes: Routes = [
 	{ path: '', redirectTo: 'tool-config-to-lib', pathMatch: 'full' },
@@ -58,6 +59,15 @@ const routes: Routes = [
 		path: 'tool-dynamic-form',
 		loadChildren: () =>
 			import('./modules/dynamic-form/dynamic-form.module').then(m => m.DynamicFormModule),
+	},
+	{
+		path: 'tool-microfrontend',
+		loadChildren: () =>
+			loadRemoteModule({
+				type: 'module',
+				remoteEntry: 'http://localhost:4201/remoteEntry.js',
+				exposedModule: './AppModule',
+			}).then((m) => m.AppModule), // ОБЯЗАТЕЛЬНО m.ConfigModule
 	},
 
 	{ path: '**', redirectTo: 'tool-config-to-lib' },

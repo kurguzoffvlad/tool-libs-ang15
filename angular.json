@@ -37,7 +37,7 @@
 			"prefix": "app",
 			"architect": {
 				"build": {
-					"builder": "@angular-devkit/build-angular:browser",
+					"builder": "ngx-build-plus:browser",
 					"options": {
 						"outputPath": "dist/shell",
 						"index": "projects/shell/src/index.html",
@@ -47,7 +47,9 @@
 						],
 						"tsConfig": "projects/shell/tsconfig.app.json",
 						"inlineStyleLanguage": "scss",
-						"allowedCommonJsDependencies": ["moment"],
+						"allowedCommonJsDependencies": [
+							"moment"
+						],
 						"assets": [
 							"projects/shell/src/favicon.ico",
 							"projects/shell/src/assets",
@@ -67,7 +69,9 @@
 							"@angular/material/prebuilt-themes/indigo-pink.css",
 							"projects/tool-dynamic-form-ang15/src/lib/styles/styles.scss"
 						],
-						"scripts": []
+						"scripts": [],
+						"extraWebpackConfig": "projects/shell/webpack.config.js",
+						"commonChunk": false
 					},
 					"configurations": {
 						"production": {
@@ -83,7 +87,8 @@
 									"maximumError": "4kb"
 								}
 							],
-							"outputHashing": "all"
+							"outputHashing": "all",
+							"extraWebpackConfig": "projects/shell/webpack.prod.config.js"
 						},
 						"development": {
 							"buildOptimizer": false,
@@ -97,21 +102,28 @@
 					"defaultConfiguration": "production"
 				},
 				"serve": {
-					"builder": "@angular-devkit/build-angular:dev-server",
+					"builder": "ngx-build-plus:dev-server",
 					"configurations": {
 						"production": {
-							"browserTarget": "shell:build:production"
+							"browserTarget": "shell:build:production",
+							"extraWebpackConfig": "projects/shell/webpack.prod.config.js"
 						},
 						"development": {
 							"browserTarget": "shell:build:development"
 						}
 					},
-					"defaultConfiguration": "development"
+					"defaultConfiguration": "development",
+					"options": {
+						"port": 4200,
+						"publicHost": "http://localhost:4200",
+						"extraWebpackConfig": "projects/shell/webpack.config.js"
+					}
 				},
 				"extract-i18n": {
-					"builder": "@angular-devkit/build-angular:extract-i18n",
+					"builder": "ngx-build-plus:extract-i18n",
 					"options": {
-						"browserTarget": "shell:build"
+						"browserTarget": "shell:build",
+						"extraWebpackConfig": "projects/shell/webpack.config.js"
 					}
 				},
 				"test": {
@@ -332,139 +344,139 @@
 					}
 				}
 			}
-    },
+		},
 		"tool-snippets": {
-		  "projectType": "library",
-		  "root": "projects/tool-snippets",
-		  "sourceRoot": "projects/tool-snippets/src",
-		  "prefix": "lib",
-		  "architect": {
-			"build": {
-			  "builder": "@angular-devkit/build-angular:ng-packagr",
-			  "options": {
-				"project": "projects/tool-snippets/ng-package.json"
-			  },
-			  "configurations": {
-				"production": {
-				  "tsConfig": "projects/tool-snippets/tsconfig.lib.prod.json"
+			"projectType": "library",
+			"root": "projects/tool-snippets",
+			"sourceRoot": "projects/tool-snippets/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular-devkit/build-angular:ng-packagr",
+					"options": {
+						"project": "projects/tool-snippets/ng-package.json"
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/tool-snippets/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"tsConfig": "projects/tool-snippets/tsconfig.lib.json"
+						}
+					},
+					"defaultConfiguration": "production"
 				},
-				"development": {
-				  "tsConfig": "projects/tool-snippets/tsconfig.lib.json"
+				"test": {
+					"builder": "@angular-devkit/build-angular:karma",
+					"options": {
+						"tsConfig": "projects/tool-snippets/tsconfig.spec.json",
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						]
+					}
 				}
-			  },
-			  "defaultConfiguration": "production"
-			},
-			"test": {
-			  "builder": "@angular-devkit/build-angular:karma",
-			  "options": {
-				"tsConfig": "projects/tool-snippets/tsconfig.spec.json",
-				"polyfills": [
-				  "zone.js",
-				  "zone.js/testing"
-				]
-			  }
 			}
-		  }
 		},
 		"tool-utilities-ang15": {
-		  "projectType": "library",
-		  "root": "projects/tool-utilities-ang15",
-		  "sourceRoot": "projects/tool-utilities-ang15/src",
-		  "prefix": "lib",
-		  "architect": {
-			"build": {
-			  "builder": "@angular-devkit/build-angular:ng-packagr",
-			  "options": {
-				"project": "projects/tool-utilities-ang15/ng-package.json"
-			  },
-			  "configurations": {
-				"production": {
-				  "tsConfig": "projects/tool-utilities-ang15/tsconfig.lib.prod.json"
+			"projectType": "library",
+			"root": "projects/tool-utilities-ang15",
+			"sourceRoot": "projects/tool-utilities-ang15/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular-devkit/build-angular:ng-packagr",
+					"options": {
+						"project": "projects/tool-utilities-ang15/ng-package.json"
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/tool-utilities-ang15/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"tsConfig": "projects/tool-utilities-ang15/tsconfig.lib.json"
+						}
+					},
+					"defaultConfiguration": "production"
 				},
-				"development": {
-				  "tsConfig": "projects/tool-utilities-ang15/tsconfig.lib.json"
+				"test": {
+					"builder": "@angular-devkit/build-angular:karma",
+					"options": {
+						"tsConfig": "projects/tool-utilities-ang15/tsconfig.spec.json",
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						]
+					}
 				}
-			  },
-			  "defaultConfiguration": "production"
-			},
-			"test": {
-			  "builder": "@angular-devkit/build-angular:karma",
-			  "options": {
-				"tsConfig": "projects/tool-utilities-ang15/tsconfig.spec.json",
-				"polyfills": [
-				  "zone.js",
-				  "zone.js/testing"
-				]
-			  }
 			}
-		  }
-    },
+		},
 		"tool-dynamic-component-ang15": {
-		  "projectType": "library",
-		  "root": "projects/tool-dynamic-component-ang15",
-		  "sourceRoot": "projects/tool-dynamic-component-ang15/src",
-		  "prefix": "lib",
-		  "architect": {
-			"build": {
-			  "builder": "@angular-devkit/build-angular:ng-packagr",
-			  "options": {
-				"project": "projects/tool-dynamic-component-ang15/ng-package.json"
-			  },
-			  "configurations": {
-				"production": {
-				  "tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.lib.prod.json"
+			"projectType": "library",
+			"root": "projects/tool-dynamic-component-ang15",
+			"sourceRoot": "projects/tool-dynamic-component-ang15/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular-devkit/build-angular:ng-packagr",
+					"options": {
+						"project": "projects/tool-dynamic-component-ang15/ng-package.json"
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.lib.json"
+						}
+					},
+					"defaultConfiguration": "production"
 				},
-				"development": {
-				  "tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.lib.json"
+				"test": {
+					"builder": "@angular-devkit/build-angular:karma",
+					"options": {
+						"tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.spec.json",
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						]
+					}
 				}
-			  },
-			  "defaultConfiguration": "production"
-			},
-			"test": {
-			  "builder": "@angular-devkit/build-angular:karma",
-			  "options": {
-				"tsConfig": "projects/tool-dynamic-component-ang15/tsconfig.spec.json",
-				"polyfills": [
-				  "zone.js",
-				  "zone.js/testing"
-				]
-			  }
 			}
-		  }
 		},
 		"tool-templates-ang15": {
-		  "projectType": "library",
-		  "root": "projects/tool-templates-ang15",
-		  "sourceRoot": "projects/tool-templates-ang15/src",
-		  "prefix": "lib",
-		  "architect": {
-			"build": {
-			  "builder": "@angular-devkit/build-angular:ng-packagr",
-			  "options": {
-				"project": "projects/tool-templates-ang15/ng-package.json"
-			  },
-			  "configurations": {
-				"production": {
-				  "tsConfig": "projects/tool-templates-ang15/tsconfig.lib.prod.json"
+			"projectType": "library",
+			"root": "projects/tool-templates-ang15",
+			"sourceRoot": "projects/tool-templates-ang15/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular-devkit/build-angular:ng-packagr",
+					"options": {
+						"project": "projects/tool-templates-ang15/ng-package.json"
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/tool-templates-ang15/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"tsConfig": "projects/tool-templates-ang15/tsconfig.lib.json"
+						}
+					},
+					"defaultConfiguration": "production"
 				},
-				"development": {
-				  "tsConfig": "projects/tool-templates-ang15/tsconfig.lib.json"
+				"test": {
+					"builder": "@angular-devkit/build-angular:karma",
+					"options": {
+						"tsConfig": "projects/tool-templates-ang15/tsconfig.spec.json",
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						]
+					}
 				}
-			  },
-			  "defaultConfiguration": "production"
-			},
-			"test": {
-			  "builder": "@angular-devkit/build-angular:karma",
-			  "options": {
-				"tsConfig": "projects/tool-templates-ang15/tsconfig.spec.json",
-				"polyfills": [
-				  "zone.js",
-				  "zone.js/testing"
-				]
-			  }
 			}
-		  }
-    },
+		},
 		"tool-modal-info-ang15": {
 			"projectType": "library",
 			"root": "projects/tool-modal-info-ang15",
@@ -522,11 +534,140 @@
 				"test": {
 					"builder": "@angular-devkit/build-angular:karma",
 					"options": {
-					"tsConfig": "projects/tool-dynamic-form-ang15/tsconfig.spec.json",
-					"polyfills": [
-						"zone.js",
-						"zone.js/testing"
-					]
+						"tsConfig": "projects/tool-dynamic-form-ang15/tsconfig.spec.json",
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						]
+					}
+				}
+			}
+		},
+		"mfe1": {
+			"projectType": "application",
+			"schematics": {
+				"@schematics/angular:component": {
+					"style": "scss",
+					"skipTests": true
+				},
+				"@schematics/angular:class": {
+					"skipTests": true
+				},
+				"@schematics/angular:directive": {
+					"skipTests": true
+				},
+				"@schematics/angular:guard": {
+					"skipTests": true
+				},
+				"@schematics/angular:interceptor": {
+					"skipTests": true
+				},
+				"@schematics/angular:pipe": {
+					"skipTests": true
+				},
+				"@schematics/angular:resolver": {
+					"skipTests": true
+				},
+				"@schematics/angular:service": {
+					"skipTests": true
+				}
+			},
+			"root": "projects/mfe1",
+			"sourceRoot": "projects/mfe1/src",
+			"prefix": "app",
+			"architect": {
+				"build": {
+					"builder": "ngx-build-plus:browser",
+					"options": {
+						"outputPath": "dist/mfe1",
+						"index": "projects/mfe1/src/index.html",
+						"main": "projects/mfe1/src/main.ts",
+						"polyfills": [
+							"zone.js"
+						],
+						"tsConfig": "projects/mfe1/tsconfig.app.json",
+						"inlineStyleLanguage": "scss",
+						"assets": [
+							"projects/mfe1/src/favicon.ico",
+							"projects/mfe1/src/assets"
+						],
+						"styles": [
+							"projects/mfe1/src/styles.scss"
+						],
+						"scripts": [],
+						"extraWebpackConfig": "projects/mfe1/webpack.config.js",
+						"commonChunk": false
+					},
+					"configurations": {
+						"production": {
+							"budgets": [
+								{
+									"type": "initial",
+									"maximumWarning": "500kb",
+									"maximumError": "1mb"
+								},
+								{
+									"type": "anyComponentStyle",
+									"maximumWarning": "2kb",
+									"maximumError": "4kb"
+								}
+							],
+							"outputHashing": "all",
+							"extraWebpackConfig": "projects/mfe1/webpack.prod.config.js"
+						},
+						"development": {
+							"buildOptimizer": false,
+							"optimization": false,
+							"vendorChunk": true,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"namedChunks": true
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve": {
+					"builder": "ngx-build-plus:dev-server",
+					"configurations": {
+						"production": {
+							"browserTarget": "mfe1:build:production",
+							"extraWebpackConfig": "projects/mfe1/webpack.prod.config.js"
+						},
+						"development": {
+							"browserTarget": "mfe1:build:development"
+						}
+					},
+					"defaultConfiguration": "development",
+					"options": {
+						"port": 4201,
+						"publicHost": "http://localhost:4201",
+						"extraWebpackConfig": "projects/mfe1/webpack.config.js"
+					}
+				},
+				"extract-i18n": {
+					"builder": "ngx-build-plus:extract-i18n",
+					"options": {
+						"browserTarget": "mfe1:build",
+						"extraWebpackConfig": "projects/mfe1/webpack.config.js"
+					}
+				},
+				"test": {
+					"builder": "@angular-devkit/build-angular:karma",
+					"options": {
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						],
+						"tsConfig": "projects/mfe1/tsconfig.spec.json",
+						"inlineStyleLanguage": "scss",
+						"assets": [
+							"projects/mfe1/src/favicon.ico",
+							"projects/mfe1/src/assets"
+						],
+						"styles": [
+							"projects/mfe1/src/styles.scss"
+						],
+						"scripts": []
 					}
 				}
 			}

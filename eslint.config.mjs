@@ -5,7 +5,15 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default [
-	{ ignores: ['dist/**', 'node_modules/**', '.angular/**'] },
+	{ ignores: [
+			'dist/**',
+			'node_modules/**',
+			'.angular/**',
+			'**/webpack.config.js',
+			'**/webpack.prod.config.js',
+			'projects/tool-snippets/webstorm/install-snippets.js'
+		]
+	},
 
 	js.configs.recommended,
 	...tseslint.configs.recommended,

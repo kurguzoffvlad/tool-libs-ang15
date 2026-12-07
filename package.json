@@ -7,7 +7,7 @@
 		"ng": "ng",
 		"BUILD:LIBS": "ng build tool-config-to-lib-ang15 && ng build tool-dom-ang15 && ng build tool-dynamic-component-ang15 && ng build tool-exchange-ang15 && ng build tool-page-ang15 && ng build tool-snippets && ng build tool-screen-ang15 && ng build tool-templates-ang15 && ng build tool-utilities-ang15 && ng build tool-modal-info-ang15 && ng build tool-dynamic-form-ang15",
 		"PROD-HTTP": "powershell -NoProfile -Command \"$ip = (Get-NetIPAddress | Where-Object { $_.AddressFamily -eq 'IPv4' -and $_.PrefixOrigin -eq 'Dhcp' }).IPAddress; $url = 'http://' + $ip + ':4343'; Write-Host ('Access on: ' + $url); Start-Job { Start-Sleep -Seconds 8; Start-Process $args[0] } -ArgumentList $url | Out-Null; ng serve --host 0.0.0.0 --port 4343\"",
-		"DEV": "ng serve shell --open",
+		"DEV": "ng serve shell --port 4200 --open",
 		"PUBLISH:config": "npm --prefix projects/tool-config-to-lib-ang15 version patch --no-git-tag-version && ng build tool-config-to-lib-ang15 && npm publish ./dist/tool-config-to-lib-ang15",
 		"PUBLISH:dom": "npm --prefix projects/tool-dom-ang15 version patch --no-git-tag-version && ng build tool-dom-ang15 && npm publish ./dist/tool-dom-ang15",
 		"PUBLISH:dyncomp": "npm --prefix projects/tool-dynamic-component-ang15 version patch --no-git-tag-version && ng build tool-dynamic-component-ang15 && npm publish ./dist/tool-dynamic-component-ang15",
@@ -54,13 +54,15 @@
 		"publish": "",
 		"postrestart": "",
 		"prepack": "",
-		"poststart": ""
+		"poststart": "",
+		"run:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js"
 	},
 	"lint-staged": {
-		"*.{js,jsx,ts,tsx}": "eslint --max-warnings=0 --fix"
+		"*.{js,jsx,ts,tsx}": "eslint --max-warnings=0 --no-warn-ignored --fix"
 	},
 	"private": true,
 	"dependencies": {
+		"@angular-architects/module-federation": "^15.0.3",
 		"@angular/animations": "^15.2.10",
 		"@angular/cdk": "^15.2.9",
 		"@angular/common": "^15.2.0",
@@ -100,6 +102,7 @@
 		"karma-jasmine-html-reporter": "~2.0.0",
 		"lint-staged": "^16.4.0",
 		"ng-packagr": "^15.2.2",
+		"ngx-build-plus": "^15.0.0",
 		"typescript": "~4.9.4",
 		"typescript-eslint": "^8.72.1"
 	}
