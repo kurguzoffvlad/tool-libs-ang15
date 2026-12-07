@@ -102,4 +102,19 @@
 			cursor: not-allowed;
 		}
 	}
+
+	.config__card--wide {
+		grid-column: 1 / -1;
+	}
+
+	.config__code {
+		margin: 0;
+		padding: 12px 16px;
+		overflow-x: auto;
+		border-radius: 8px;
+		background: #1e1e1e;
+		color: #d4d4d4;
+		font-size: 13px;
+		line-height: 1.5;
+	}
 }

@@ -49,5 +49,33 @@
 		<button class="config__button" type="submit" [disabled]="form.invalid">
 			Сложить
 		</button>
+
+		<article class="config__card config__card--wide">
+			<h2 class="config__card-title">Библиотеки и отладка</h2>
+
+			<p class="config__card-value">
+				Благодаря настройке <code>paths</code> в <code>tsconfig.json</code> можно
+				работать с библиотеками и их дебажить. Алиасы указывают на исходники
+				(<code>src/public-api.ts</code>), поэтому отладка идёт прямо по коду
+				библиотек, а не по собранным бандлам.
+			</p>
+
+			<pre class="config__code"><code>
+	"paths": &#123;
+		"tool-config-to-lib-ang15": ["projects/tool-config-to-lib-ang15/src/public-api.ts"],
+		"tool-dom-ang15": ["projects/tool-dom-ang15/src/public-api.ts"],
+		"tool-dynamic-component-ang15": ["projects/tool-dynamic-component-ang15/src/public-api.ts"],
+		"tool-dynamic-form-ang15": ["projects/tool-dynamic-form-ang15/src/public-api.ts"],
+		"tool-exchange-ang15": ["projects/tool-exchange-ang15/src/public-api.ts"],
+		"tool-modal-info-ang15": ["projects/tool-modal-info-ang15/src/public-api.ts"],
+		"tool-page-ang15": ["projects/tool-page-ang15/src/public-api.ts"],
+		"tool-screen-ang15": ["projects/tool-screen-ang15/src/public-api.ts"],
+		"tool-snippets": ["dist/tool-snippets"],
+		"tool-templates-ang15": ["projects/tool-templates-ang15/src/public-api.ts"],
+		"tool-utilities": ["projects/tool-utilities-ang15/src/public-api.ts"],
+		"tool-width-page-ang15": ["projects/tool-width-page-ang15/src/public-api.ts"]
+	&#125;</code>
+			</pre>
+		</article>
 	</form>
 </section>
