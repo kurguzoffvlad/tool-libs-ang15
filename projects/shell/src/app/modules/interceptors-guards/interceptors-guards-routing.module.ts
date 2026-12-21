@@ -4,10 +4,11 @@ import { RouterModule, Routes } from '@angular/router';
 import { InterceptorsGuardsComponent } from './interceptors-guards.component';
 import { LoginComponent } from "./login.component";
 import { HomeComponent } from "./home.component";
-import { AuthGuard } from "./auth.guard";
 import { AdminComponent } from "./admin.component";
-import { RoleGuard } from "./role.guard";
 import FormComponent from "./form.component";
+
+import { AuthGuard } from "./auth.guard";
+import { RoleGuard } from "./role.guard";
 import { CanDeactivateGuard } from "./can-deactivate.guard";
 
 const routes: Routes = [

@@ -15,6 +15,7 @@ export class LoginComponent {
 	login(role: string): void {
 		localStorage.setItem('token', 'demo-token');
 		localStorage.setItem('role', role);
+
 		this.router.navigate(['../home'], { relativeTo: this.route });
 	}
 }
