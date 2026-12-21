@@ -1,26 +1,34 @@
 <header class="app-header">
-	<label for="lib-select">Библиотека:</label>
+	<section aria-labelledby="title">
+		<h1>Знание принципов освобождает от знания фактов</h1>
 
-	<select
-		id="lib-select"
-		[ngModel]="selectedLib"
-		(ngModelChange)="onLibChange($event)">
-		<option *ngFor="let lib of libraries" [value]="lib.value">{{ lib.label }}</option>
-	</select>
+		<h3>Человека легко запутать фактами, но если он понимает тенденции, то его не обманешь.</h3>
+	</section>
 
-	<select *ngIf="isVisibleInterfaces"
-		id="interfaces-select"
-		[ngModel]="selectedInterfaces"
-		(ngModelChange)="onInterfacesChange($event)">
-		<option *ngFor="let inter of interfaces" [value]="inter.value">{{ inter.label }}</option>
-	</select>
+	<section aria-labelledby="data">
+		<label for="lib-select">Библиотека:</label>
 
-	<select *ngIf="isVisibleDynamicForm"
-			id="dynamic-form-select"
-			[ngModel]="selectedDynamicForm"
-			(ngModelChange)="onDynamicFormChange($event)">
-		<option *ngFor="let frm of dynamicForm" [value]="frm.value">{{ frm.label }}</option>
-	</select>
+		<select
+			id="lib-select"
+			[ngModel]="selectedLib"
+			(ngModelChange)="onLibChange($event)">
+			<option *ngFor="let lib of libraries" [value]="lib.value">{{ lib.label }}</option>
+		</select>
+
+		<select *ngIf="isVisibleInterfaces"
+			id="interfaces-select"
+			[ngModel]="selectedInterfaces"
+			(ngModelChange)="onInterfacesChange($event)">
+			<option *ngFor="let inter of interfaces" [value]="inter.value">{{ inter.label }}</option>
+		</select>
+
+		<select *ngIf="isVisibleDynamicForm"
+				id="dynamic-form-select"
+				[ngModel]="selectedDynamicForm"
+				(ngModelChange)="onDynamicFormChange($event)">
+			<option *ngFor="let frm of dynamicForm" [value]="frm.value">{{ frm.label }}</option>
+		</select>
+	</section>
 </header>
 
 <main class="app-content">
