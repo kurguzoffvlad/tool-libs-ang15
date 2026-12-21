@@ -1,0 +1,9 @@
+<div *ngIf="errorService.message$ | async as msg" class="toast-error">{{ msg }}</div>
+
+<nav>
+	<a routerLink="home">Home</a> |
+	<a routerLink="admin">Admin</a> |
+	<a routerLink="form">Form</a> |
+	<a routerLink="login">Login</a>
+</nav>
+<router-outlet></router-outlet>

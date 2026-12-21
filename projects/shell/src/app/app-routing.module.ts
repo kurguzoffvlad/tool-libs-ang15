@@ -61,6 +61,11 @@ const routes: Routes = [
 			import('./modules/dynamic-form/dynamic-form.module').then(m => m.DynamicFormModule),
 	},
 	{
+		path: 'tool-interceptors-guards',
+		loadChildren: () =>
+			import('./modules/interceptors-guards/interceptors-guards.module').then(m => m.InterceptorsGuardsModule),
+	},
+	{
 		path: 'tool-microfrontend',
 		loadChildren: () => {
 			// Берём адрес из глобальной переменной, которую установил APP_INITIALIZER

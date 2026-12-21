@@ -28,6 +28,7 @@ export class AppComponent implements OnInit, OnDestroy {
 		{ value: 'tool-templates', label: 'tool-templates' },
 		{ value: 'tool-utilities', label: 'tool-utilities' },
 		{ value: 'tool-microfrontend', label: 'tool-microfrontend' },
+		{ value: 'tool-interceptors-guards', label: 'tool-interceptors-guards' },
 	];
 
 	interfaces: LibOption[] =[
