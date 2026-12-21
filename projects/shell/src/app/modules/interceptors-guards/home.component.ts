@@ -49,6 +49,7 @@ export class HomeComponent {
 
 	private getMessage(e: HttpErrorResponse): string {
 		if (e.status === 0) return 'Network error / CORS';
+
 		switch (e.status) {
 			case 400: return 'Bad Request';
 			case 401: return 'Unauthorized';
