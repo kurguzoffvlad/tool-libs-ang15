@@ -14,6 +14,13 @@
 		(ngModelChange)="onInterfacesChange($event)">
 		<option *ngFor="let inter of interfaces" [value]="inter.value">{{ inter.label }}</option>
 	</select>
+
+	<select *ngIf="isVisibleDynamicForm"
+			id="dynamic-form-select"
+			[ngModel]="selectedDynamicForm"
+			(ngModelChange)="onDynamicFormChange($event)">
+		<option *ngFor="let frm of dynamicForm" [value]="frm.value">{{ frm.label }}</option>
+	</select>
 </header>
 
 <main class="app-content">
