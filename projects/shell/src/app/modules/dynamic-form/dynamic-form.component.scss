@@ -117,5 +117,14 @@
 		gap: 12px;
 		margin-top: 8px;
 	}
+	::ng-deep{
+		.form__field {
+			margin-bottom: 20px;
+		}
+		.mat-mdc-form-field-subscript-wrapper{
+			height: 0;
+		}
+	}
+
 }
 

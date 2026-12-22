@@ -191,7 +191,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 1. Текстовое поле
 			{
-				control: new FormControl('Мое текстовое поле'),
+				control: new FormControl('Мое текстовое поле', [Validators.required]),
 				fieldName: 'textField',
 				name: 'textField',
 				controlType: 'text',
@@ -200,7 +200,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 2. Textarea (многострочное)
 			{
-				control: new FormControl('Многострочный текст\nВторая строка'),
+				control: new FormControl('Многострочный текст\nВторая строка', [Validators.required]),
 				fieldName: 'textareaField',
 				name: 'textareaField',
 				classList: ['wide'], // на всю ширину
@@ -217,7 +217,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 4. Пароль
 			{
-				control: new FormControl('secret123'),
+				control: new FormControl('secret123', [Validators.required]),
 				fieldName: 'passwordField',
 				name: 'passwordField',
 				controlType: 'password',
@@ -267,7 +267,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 9. Датапикер
 			{
-				control: new FormControl(new Date()),
+				control: new FormControl(new Date(), [Validators.required]),
 				fieldName: 'dateField',
 				name: 'dateField',
 				controlType: 'date',
@@ -301,7 +301,7 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// 12. Автокомплит
 			{
-				control: new FormControl(''),
+				control: new FormControl('', [Validators.required]),
 				fieldName: 'autocompleteField',
 				name: 'autocompleteField',
 				controlType: 'autocomplete',
