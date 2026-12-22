@@ -134,7 +134,6 @@ export class DynamicFormComponent implements OnInit {
 	/**
 	 * Обработчик кнопки "Отправить" для паспортной формы.
 	 * При невалидной форме выставляет submitted и помечает поля touched.
-	 * @param event - событие клика
 	 */
 	onSubmited(): void {
 		if (this.passportForm.invalid) {
@@ -148,7 +147,6 @@ export class DynamicFormComponent implements OnInit {
 	/**
 	 * Обработчик кнопки "Сохранить" для паспортной формы.
 	 * При невалидной форме выставляет submitted и помечает поля touched.
-	 * @param event - событие клика
 	 */
 	onSave(): void {
 		if (this.passportForm.invalid) {
@@ -161,7 +159,6 @@ export class DynamicFormComponent implements OnInit {
 
 	/**
 	 * Обработчик кнопки "Отмена" — сбрасывает паспортную форму.
-	 * @param event - событие клика
 	 */
 	onCancel(): void {
 		this.passportForm.reset();
