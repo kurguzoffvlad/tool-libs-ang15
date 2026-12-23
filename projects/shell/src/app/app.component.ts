@@ -37,15 +37,11 @@ export class AppComponent implements OnInit, OnDestroy {
 		{ value: 'tool-prime-ng', label: 'tool-prime-ng' },
 	]
 
-	dynamicForm: LibOption[] = this.interfaces;
-
 	selectedLib = 'tool-config-to-lib';
 
 	selectedInterfaces: string = 'tool-material';
-	selectedDynamicForm: string = 'tool-material';
 
 	isVisibleInterfaces = false;
-	isVisibleDynamicForm = false;
 
 	private destroy$ = new Subject<void>();
 
@@ -63,14 +59,9 @@ export class AppComponent implements OnInit, OnDestroy {
 				if (seg) this.selectedLib = seg;
 
 				this.isVisibleInterfaces = seg === 'tool-interfaces';
-				this.isVisibleDynamicForm = seg === 'tool-dynamic-form';
 
 				if ( this.isVisibleInterfaces) {
 					this.selectedInterfaces = 'tool-material';
-				}
-
-				if ( this.isVisibleDynamicForm) {
-					this.selectedDynamicForm = 'tool-material';
 				}
 			});
 	}
@@ -83,10 +74,6 @@ export class AppComponent implements OnInit, OnDestroy {
 	onInterfacesChange(value: string) {
 		this.selectedInterfaces = value;
 		this.router.navigate([ `tool-interfaces/${value}` ]);
-	}
-
-	onDynamicFormChange(value: string) {
-		console.log('value', value)
 	}
 
 	ngOnDestroy(): void {

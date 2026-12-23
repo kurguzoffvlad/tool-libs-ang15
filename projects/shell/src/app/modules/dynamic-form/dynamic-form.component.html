@@ -53,10 +53,19 @@
 </form>
 
 <div>
-	<h4 class="title">Паспортные данные пользователя</h4>
+	<h4 class="title">Паспортные данные пользователя Material</h4>
 	<form [formGroup]="passportForm">
 		<div class="form-grid">
 			<dynamic-form-mat [form]="passportForm" [fields]="fields" [state]="formState"></dynamic-form-mat>
+		</div>
+	</form>
+</div>
+
+<div>
+	<h4 class="title">Паспортные данные пользователя NG-ZORRO</h4>
+	<form [formGroup]="passportForm">
+		<div class="form-grid">
+			<dynamic-form-ngz [form]="passportForm" [fields]="fields" [state]="formState"></dynamic-form-ngz>
 		</div>
 	</form>
 </div>
