@@ -1,8 +1,21 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 
 import { FormState, IFieldModel } from 'tool-dynamic-form-ang15';
 import { ContactForm, DemoForm } from './contact-form.interface';
+
+/**
+ * Описание одного поля формы — единый источник истины для passportForm и demoForm.
+ * Наследует все свойства IFieldModel, кроме `control` (контрол создаётся отдельно).
+ */
+type FieldConfig = Omit<IFieldModel, 'control' | 'fields'> & {
+	/** Значение по умолчанию для контрола. */
+	defaultValue?: unknown;
+	/** Валидаторы контрола. */
+	validators?: Array<ValidatorFn>;
+	/** Вложенные поля (для controlType === 'group'). */
+	fields?: Array<FieldConfig>;
+};
 
 @Component({
 	selector: 'app-dynamic-form',
@@ -10,6 +23,7 @@ import { ContactForm, DemoForm } from './contact-form.interface';
 	styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit {
+	/** Данные пользователя, используемые для предзаполнения формы. */
 	public user = {
 		id: 'string',
 		login: 'логин',
@@ -34,69 +48,122 @@ export class DynamicFormComponent implements OnInit {
 		additionalPermissions: 'additionalPermissions',
 	};
 
+	/** Описания полей с контролами, привязанными к passportForm (Material/NG-ZORRO). */
 	public fields: Array<IFieldModel> = [];
+
+	/** Форма паспортных данных для колонок Material и NG-ZORRO. */
 	public passportForm!: FormGroup;
+
+	/** Состояние формы: флаг, что была попытка отправки (для показа ошибок). */
 	public formState: FormState = { submitted: false };
 
+	/** Форма для колонки «Исходник HTML» (нативные элементы). */
 	public demoForm!: FormGroup<DemoForm>;
+
+	/** Описания полей с контролами, привязанными к demoForm. */
 	public demoFields: Array<IFieldModel> = [];
 
 	constructor(private fb: FormBuilder) {}
 
+	/** Инициализация: строит поля, passportForm, demoForm и demoFields. */
 	ngOnInit(): void {
-		this.initFields();
+		const configs = this.getFieldConfigs();
 
+		// passportForm: контролы создаются из конфига
+		this.fields = this.buildFields(configs, (cfg) =>
+			new FormControl(cfg.defaultValue ?? null, cfg.validators)
+		);
 		this.passportForm = this.buildFormGroup(this.fields);
 
-		this.initDemoForm();
+		// demoForm: контролы создаются через FormBuilder, demoFields ссылаются на них
+		this.demoForm = this.buildDemoForm();
+		this.demoFields = this.buildFields(
+			configs,
+			(cfg) => this.demoForm.get(cfg.fieldName!) as FormControl,
+			this.demoForm
+		);
+	}
+
+	/**
+	 * Строит массив IFieldModel из конфигов, подставляя контролы через фабрику.
+	 * @param configs описания полей
+	 * @param controlFactory фабрика контролов (для верхнего уровня)
+	 * @param parentForm если передан — контролы берутся из этой FormGroup по fieldName
+	 */
+	private buildFields(
+		configs: Array<FieldConfig>,
+		controlFactory: (cfg: FieldConfig) => FormControl,
+		parentForm?: FormGroup
+	): Array<IFieldModel> {
+		return configs.map(cfg => {
+			// Копируем свойства IFieldModel, исключая служебные поля конфига
+			const field: IFieldModel = {
+				controlType: cfg.controlType,
+				label: cfg.label,
+				fieldName: cfg.fieldName,
+				name: cfg.name,
+				placeholder: cfg.placeholder,
+				classList: cfg.classList,
+				options: cfg.options,
+				canShowPassword: cfg.canShowPassword,
+				onClick: cfg.onClick,
+				control: cfg.fieldName
+					? (parentForm ? parentForm.get(cfg.fieldName) as FormControl : controlFactory(cfg))
+					: new FormControl(),
+			};
+
+			if (cfg.fields) {
+				const subForm = cfg.fieldName && parentForm
+					? parentForm.get(cfg.fieldName) as FormGroup
+					: parentForm;
+				field.fields = this.buildFields(cfg.fields, controlFactory, subForm);
+			}
+
+			return field;
+		});
 	}
 
 	/**
 	 * Рекурсивно строит FormGroup по описанию полей.
-	 * Пропускает кнопки и label (у них нет контролов).
+	 * Пропускает кнопки и label (у них нет контролов в форме).
 	 * Для групп создаёт вложенный FormGroup.
-	 * Заодно заполняет поля дат из данных пользователя.
+	 * Для date-полей предзаполняет значения из user.
 	 */
 	private buildFormGroup(fields: Array<IFieldModel>): FormGroup {
 		const controls: Record<string, FormControl | FormGroup> = {};
 
 		for (const field of fields) {
-			if (field.controlType === 'button' || field.controlType === 'label') {
-				continue;
-			}
-			if (field.fieldName) {
-				// Предзаполнение дат из данных пользователя
-				if (this.user.id !== '0') {
-					if (field.fieldName === 'birthday') {
-						field.control.setValue(this.user['birthday'] ? new Date(this.user['birthday']) : null);
-					} else if (field.fieldName === 'passportDateIssue') {
-						field.control.setValue(this.user['passportDateIssue'] ? new Date(this.user['passportDateIssue']) : null);
-					}
-				}
+			if (field.controlType === 'button' || field.controlType === 'label') continue;
+			if (!field.fieldName) continue;
 
-				controls[field.fieldName] = field.controlType === 'group'
-					? this.buildFormGroup(field.fields ?? [])
-					: field.control;
+			// Предзаполнение дат из данных пользователя
+			if (field.controlType === 'date' && this.user.id !== '0') {
+				const value = this.user[field.fieldName as keyof typeof this.user];
+				if (value) field.control.setValue(new Date(value));
 			}
+
+			controls[field.fieldName] = field.controlType === 'group'
+				? this.buildFormGroup(field.fields ?? [])
+				: field.control;
 		}
 
 		return new FormGroup(controls);
 	}
 
 	/**
-	 * Инициализирует demoForm и demoFields на основе тех же описаний полей,
-	 * что и passportForm, но с контролами из demoForm.
+	 * Строит demoForm — форму для колонки «Исходник HTML».
+	 * Значения и валидаторы соответствуют getFieldConfigs().
 	 */
-	private initDemoForm(): void {
-		const contactFactory = (name: string, email: string): FormGroup<ContactForm> => this.fb.group<ContactForm>({
+	private buildDemoForm(): FormGroup<DemoForm> {
+		const contact = (name: string, email: string): FormGroup<ContactForm> => this.fb.group<ContactForm>({
 			name: this.fb.control(name, { validators: [Validators.required] }),
-			email: this.fb.control(email, { validators: [Validators.required, Validators.email] })
+			email: this.fb.control(email, { validators: [Validators.required, Validators.email] }),
 		});
 
-		this.demoForm = this.fb.group<DemoForm>({
+		return this.fb.group<DemoForm>({
 			title: this.fb.control('Список контактов', { nonNullable: true }),
-			contact1: contactFactory('Василий', 'kvg@gmail.ru'),
-			contact2: contactFactory('Иванович', 'test@example.com'),
+			contact1: contact('Василий', 'kvg@gmail.ru'),
+			contact2: contact('Иванович', 'test@example.com'),
 
 			textField: this.fb.control('Мое текстовое поле', { validators: [Validators.required] }),
 			textareaField: this.fb.control('Многострочный текст\nВторая строка', { validators: [Validators.required] }),
@@ -112,29 +179,9 @@ export class DynamicFormComponent implements OnInit {
 			autocompleteField: this.fb.control(''),
 			datetimeField: this.fb.control(new Date()),
 		});
-
-		// demoFields = копия fields, но с контролами из demoForm
-		this.demoFields = this.cloneFieldsForDemo(this.fields, this.demoForm);
 	}
 
-	/** Клонирует описание полей, подставляя контролы из demoForm */
-	private cloneFieldsForDemo(fields: Array<IFieldModel>, form: FormGroup): Array<IFieldModel> {
-		return fields.map(field => {
-			const cloned: IFieldModel = { ...field };
-
-			if (field.fieldName && form.get(field.fieldName)) {
-				cloned.control = form.get(field.fieldName) as FormControl;
-			}
-
-			if (field.fields) {
-				const subForm = field.fieldName ? form.get(field.fieldName) as FormGroup : form;
-				cloned.fields = this.cloneFieldsForDemo(field.fields, subForm);
-			}
-
-			return cloned;
-		});
-	}
-
+	/** Отправка demoForm: если валидна — логирует значение, иначе помечает поля touched. */
 	onSubmit(): void {
 		if (this.demoForm.valid) {
 			console.log('Данные формы:', this.demoForm.value);
@@ -143,6 +190,7 @@ export class DynamicFormComponent implements OnInit {
 		}
 	}
 
+	/** Отправка passportForm: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSubmited(): void {
 		if (this.passportForm.invalid) {
 			this.formState.submitted = true;
@@ -152,6 +200,7 @@ export class DynamicFormComponent implements OnInit {
 		console.log('Форма отправлена', this.passportForm.value);
 	}
 
+	/** Сохранение passportForm: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSave(): void {
 		if (this.passportForm.invalid) {
 			this.formState.submitted = true;
@@ -161,143 +210,154 @@ export class DynamicFormComponent implements OnInit {
 		console.log('Сохранить', this.passportForm.value);
 	}
 
+	/** Отмена: сбрасывает обе формы и состояние отправки. */
 	onCancel(): void {
-		this.demoForm.reset();
-		this.passportForm.reset();
+		this.resetAll();
 	}
 
-	/** Инициализирует массив описаний полей динамической формы */
-	public initFields() {
-		this.fields = [
-			// Кнопка "Сохранить"
+	/** Сбрасывает demoForm, passportForm и флаг submitted. */
+	private resetAll(): void {
+		this.demoForm.reset();
+		this.passportForm.reset();
+		this.formState.submitted = false;
+	}
+
+	/**
+	 * Единое описание полей формы.
+	 * Используется для построения и passportForm, и demoForm.
+	 */
+	private getFieldConfigs(): Array<FieldConfig> {
+		return [
+			// Кнопка «Сохранить»
 			{
 				controlType: 'button',
 				label: 'Сохранить',
-				control: new FormControl(),
 				classList: ['btn-save'],
 				onClick: () => this.onSave(),
 			},
-			// Кнопка "Отмена"
+			// Кнопка «Отмена»
 			{
 				controlType: 'button',
 				label: 'Отмена',
-				control: new FormControl(),
 				classList: ['btn-cancel'],
 				onClick: () => this.onCancel(),
 			},
-			// Кнопка "Отправить"
+			// Кнопка «Отправить»
 			{
 				controlType: 'button',
 				label: 'Отправить',
-				control: new FormControl(),
 				classList: ['form__field-button'],
 				onClick: () => this.onSubmited(),
 			},
 			// Текстовое поле
 			{
-				control: new FormControl('Мое текстовое поле', [Validators.required]),
 				fieldName: 'textField',
 				name: 'textField',
 				controlType: 'text',
 				label: 'Текстовое поле (text)',
-				placeholder: 'Введите текст'
+				placeholder: 'Введите текст',
+				defaultValue: 'Мое текстовое поле',
+				validators: [Validators.required],
 			},
 			// Многострочное текстовое поле
 			{
-				control: new FormControl('Многострочный текст\nВторая строка', [Validators.required]),
 				fieldName: 'textareaField',
 				name: 'textareaField',
 				classList: ['wide'],
 				controlType: 'textarea',
 				label: 'Многострочное (textarea)',
+				defaultValue: 'Многострочный текст\nВторая строка',
+				validators: [Validators.required],
 			},
 			// Числовое поле
 			{
-				control: new FormControl(12345, [Validators.required, Validators.pattern(/^-?\d*\.?\d*$/)]),
 				fieldName: 'numberField',
 				name: 'numberField',
 				controlType: 'number',
 				label: 'Число (number)',
+				defaultValue: 12345,
+				validators: [Validators.required, Validators.pattern(/^-?\d*\.?\d*$/)],
 			},
 			// Поле пароля
 			{
-				control: new FormControl('secret123', [Validators.required]),
 				fieldName: 'passwordField',
 				name: 'passwordField',
 				controlType: 'password',
 				label: 'Пароль (password)',
-				canShowPassword: true
+				canShowPassword: true,
+				defaultValue: 'secret123',
+				validators: [Validators.required],
 			},
 			// Email-поле
 			{
-				control: new FormControl('testexamplecom', [Validators.required, Validators.email]),
 				fieldName: 'emailField',
 				name: 'emailField',
 				controlType: 'email',
 				label: 'Email (email)',
+				defaultValue: 'testexamplecom',
+				validators: [Validators.required, Validators.email],
 			},
 			// Чекбокс
 			{
-				control: new FormControl(true),
 				fieldName: 'checkboxField',
 				name: 'checkboxField',
 				controlType: 'checkbox',
 				label: 'Согласие (checkbox)',
+				defaultValue: true,
 			},
 			// Выпадающий список
 			{
-				control: new FormControl('val2'),
 				fieldName: 'selectField',
 				name: 'selectField',
 				controlType: 'select',
 				label: 'Выпадающий список (select)',
+				defaultValue: 'val2',
 				options: [
 					{ value: 'val1', name: 'Вариант 1' },
 					{ value: 'val2', name: 'Вариант 2' },
-					{ value: 'val3', name: 'Вариант 3' }
-				]
+					{ value: 'val3', name: 'Вариант 3' },
+				],
 			},
 			// Радиокнопки
 			{
-				control: new FormControl('radio1'),
 				fieldName: 'radioField',
 				name: 'radioField',
 				controlType: 'radio',
 				label: 'Радио (radio)',
+				defaultValue: 'radio1',
 				options: [
 					{ value: 'radio1', name: 'Да' },
-					{ value: 'radio2', name: 'Нет' }
-				]
+					{ value: 'radio2', name: 'Нет' },
+				],
 			},
 			// Поле выбора даты
 			{
-				control: new FormControl(new Date(), [Validators.required]),
 				fieldName: 'dateField',
 				name: 'dateField',
 				controlType: 'date',
 				label: 'Дата (date)',
-				placeholder: 'Выберите дату'
+				placeholder: 'Выберите дату',
+				defaultValue: new Date(),
+				validators: [Validators.required],
 			},
 			// Вложенная группа полей
 			{
-				control: new FormControl(''),
 				fieldName: 'groupField',
 				name: 'groupField',
 				controlType: 'group',
 				label: 'Группа (group)',
 				fields: [
 					{
-						control: new FormControl('Вложенное поле 1'),
 						fieldName: 'nested1',
 						name: 'nested1',
 						controlType: 'text',
-						label: 'Вложенный текст'
-					}
-				]
+						label: 'Вложенный текст',
+						defaultValue: 'Вложенное поле 1',
+					},
+				],
 			},
 			// Статичный label-текст
 			{
-				control: new FormControl(''),
 				fieldName: 'labelField',
 				name: 'labelField',
 				controlType: 'label',
@@ -305,25 +365,25 @@ export class DynamicFormComponent implements OnInit {
 			},
 			// Поле с автодополнением
 			{
-				control: new FormControl(''),
 				fieldName: 'autocompleteField',
 				name: 'autocompleteField',
 				controlType: 'autocomplete',
 				label: 'Автокомплит (autocomplete)',
+				defaultValue: '',
 				options: [
 					{ value: '1', name: 'Москва' },
 					{ value: '2', name: 'Санкт-Петербург' },
-					{ value: '3', name: 'Казань' }
-				]
+					{ value: '3', name: 'Казань' },
+				],
 			},
 			// Поле выбора даты и времени
 			{
-				control: new FormControl(new Date()),
 				fieldName: 'datetimeField',
 				name: 'datetimeField',
 				controlType: 'datetimepicker',
 				label: 'Дата и время (datetimepicker)',
-			}
+				defaultValue: new Date(),
+			},
 		];
 	}
 }

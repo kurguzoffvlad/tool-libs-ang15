@@ -141,5 +141,7 @@
 		.form__field:has(.form__field-button) button {
 			width: 100%;
 		}
+
+		mat-form-field .mat-mdc-form-field-subscript-wrapper {height: 10px}
 	}
 }
