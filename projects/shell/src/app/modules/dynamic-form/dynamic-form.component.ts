@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { FormState, IFieldModel } from 'tool-dynamic-form-ang15';
 import { ContactForm, DemoForm } from './contact-form.interface';
@@ -10,7 +10,6 @@ import { ContactForm, DemoForm } from './contact-form.interface';
 	styleUrls: ['./dynamic-form.component.scss']
 })
 export class DynamicFormComponent implements OnInit {
-	/** Данные пользователя, используемые для предзаполнения полей формы */
 	public user = {
 		id: 'string',
 		login: 'логин',
@@ -35,49 +34,28 @@ export class DynamicFormComponent implements OnInit {
 		additionalPermissions: 'additionalPermissions',
 	};
 
-	/** Корневая FormGroup динамической формы паспортных данных */
+	public fields: Array<IFieldModel> = [];
 	public passportForm!: FormGroup;
-
-	/** Состояние формы (например, флаг submitted для отображения ошибок) */
 	public formState: FormState = { submitted: false };
 
-	/** Описание полей динамической формы */
-	public fields: Array<IFieldModel> = [];
-
-	/** FormGroup демонстрационной формы со списком контактов (FormArray) */
 	public demoForm!: FormGroup<DemoForm>;
+	public demoFields: Array<IFieldModel> = [];
 
 	constructor(private fb: FormBuilder) {}
 
 	ngOnInit(): void {
 		this.initFields();
+
 		this.passportForm = this.buildFormGroup(this.fields);
 
-		// Предзаполнение полей дат из данных пользователя
-		if (this.user.id !== '0') {
-			this.fields.forEach(field => {
-				if (field.fieldName === 'birthday') {
-					field.control.setValue(this.user['birthday'] ? new Date(this.user['birthday']) : null);
-				} else if (field.fieldName === 'passportDateIssue') {
-					field.control.setValue(this.user['passportDateIssue'] ? new Date(this.user['passportDateIssue']) : null);
-				}
-			});
-		}
-
-		this.demoForm = this.fb.group<DemoForm>({
-			title: this.fb.control('Список контактов', { nonNullable: true }),
-			contacts: this.fb.array<FormGroup<ContactForm>>([])
-		});
-
-		this.addContact();
+		this.initDemoForm();
 	}
 
 	/**
 	 * Рекурсивно строит FormGroup по описанию полей.
 	 * Пропускает кнопки и label (у них нет контролов).
 	 * Для групп создаёт вложенный FormGroup.
-	 * @param fields - массив описаний полей
-	 * @returns собранная FormGroup
+	 * Заодно заполняет поля дат из данных пользователя.
 	 */
 	private buildFormGroup(fields: Array<IFieldModel>): FormGroup {
 		const controls: Record<string, FormControl | FormGroup> = {};
@@ -87,6 +65,15 @@ export class DynamicFormComponent implements OnInit {
 				continue;
 			}
 			if (field.fieldName) {
+				// Предзаполнение дат из данных пользователя
+				if (this.user.id !== '0') {
+					if (field.fieldName === 'birthday') {
+						field.control.setValue(this.user['birthday'] ? new Date(this.user['birthday']) : null);
+					} else if (field.fieldName === 'passportDateIssue') {
+						field.control.setValue(this.user['passportDateIssue'] ? new Date(this.user['passportDateIssue']) : null);
+					}
+				}
+
 				controls[field.fieldName] = field.controlType === 'group'
 					? this.buildFormGroup(field.fields ?? [])
 					: field.control;
@@ -96,33 +83,58 @@ export class DynamicFormComponent implements OnInit {
 		return new FormGroup(controls);
 	}
 
-	/** Геттер для FormArray контактов внутри demoForm */
-	get contacts(): FormArray<FormGroup<ContactForm>> {
-		return this.demoForm.controls.contacts;
-	}
-
-	/** Добавляет новый контакт (FormGroup с полями name и email) в FormArray */
-	addContact(): void {
-		this.contacts.push(this.fb.group<ContactForm>({
-			name: this.fb.control('', { validators: [Validators.required] }),
-			email: this.fb.control('', { validators: [Validators.required, Validators.email] })
-		}));
-	}
-
 	/**
-	 * Удаляет контакт по индексу.
-	 * Если контакт последний — сбрасывает его вместо удаления.
-	 * @param index - индекс контакта в FormArray
+	 * Инициализирует demoForm и demoFields на основе тех же описаний полей,
+	 * что и passportForm, но с контролами из demoForm.
 	 */
-	removeContact(index: number): void {
-		if (this.contacts.length > 1) {
-			this.contacts.removeAt(index);
-		} else {
-			this.contacts.at(0).reset();
-		}
+	private initDemoForm(): void {
+		const contactFactory = (name: string, email: string): FormGroup<ContactForm> => this.fb.group<ContactForm>({
+			name: this.fb.control(name, { validators: [Validators.required] }),
+			email: this.fb.control(email, { validators: [Validators.required, Validators.email] })
+		});
+
+		this.demoForm = this.fb.group<DemoForm>({
+			title: this.fb.control('Список контактов', { nonNullable: true }),
+			contact1: contactFactory('Василий', 'kvg@gmail.ru'),
+			contact2: contactFactory('Иванович', 'test@example.com'),
+
+			textField: this.fb.control('Мое текстовое поле', { validators: [Validators.required] }),
+			textareaField: this.fb.control('Многострочный текст\nВторая строка', { validators: [Validators.required] }),
+			numberField: this.fb.control(12345, { validators: [Validators.required] }),
+			passwordField: this.fb.control('secret123', { validators: [Validators.required] }),
+			emailField: this.fb.control('testexamplecom', { validators: [Validators.required, Validators.email] }),
+			checkboxField: this.fb.control(true),
+			selectField: this.fb.control('val2'),
+			radioField: this.fb.control('radio1'),
+			dateField: this.fb.control(new Date(), { validators: [Validators.required] }),
+			groupField: this.fb.group({ nested1: this.fb.control('Вложенное поле 1') }),
+			labelField: this.fb.control(''),
+			autocompleteField: this.fb.control(''),
+			datetimeField: this.fb.control(new Date()),
+		});
+
+		// demoFields = копия fields, но с контролами из demoForm
+		this.demoFields = this.cloneFieldsForDemo(this.fields, this.demoForm);
 	}
 
-	/** Отправка демонстрационной формы: логирует значение или помечает все поля touched */
+	/** Клонирует описание полей, подставляя контролы из demoForm */
+	private cloneFieldsForDemo(fields: Array<IFieldModel>, form: FormGroup): Array<IFieldModel> {
+		return fields.map(field => {
+			const cloned: IFieldModel = { ...field };
+
+			if (field.fieldName && form.get(field.fieldName)) {
+				cloned.control = form.get(field.fieldName) as FormControl;
+			}
+
+			if (field.fields) {
+				const subForm = field.fieldName ? form.get(field.fieldName) as FormGroup : form;
+				cloned.fields = this.cloneFieldsForDemo(field.fields, subForm);
+			}
+
+			return cloned;
+		});
+	}
+
 	onSubmit(): void {
 		if (this.demoForm.valid) {
 			console.log('Данные формы:', this.demoForm.value);
@@ -131,10 +143,6 @@ export class DynamicFormComponent implements OnInit {
 		}
 	}
 
-	/**
-	 * Обработчик кнопки "Отправить" для паспортной формы.
-	 * При невалидной форме выставляет submitted и помечает поля touched.
-	 */
 	onSubmited(): void {
 		if (this.passportForm.invalid) {
 			this.formState.submitted = true;
@@ -144,10 +152,6 @@ export class DynamicFormComponent implements OnInit {
 		console.log('Форма отправлена', this.passportForm.value);
 	}
 
-	/**
-	 * Обработчик кнопки "Сохранить" для паспортной формы.
-	 * При невалидной форме выставляет submitted и помечает поля touched.
-	 */
 	onSave(): void {
 		if (this.passportForm.invalid) {
 			this.formState.submitted = true;
@@ -157,44 +161,31 @@ export class DynamicFormComponent implements OnInit {
 		console.log('Сохранить', this.passportForm.value);
 	}
 
-	/**
-	 * Обработчик кнопки "Отмена" — сбрасывает паспортную форму.
-	 */
 	onCancel(): void {
+		this.demoForm.reset();
 		this.passportForm.reset();
 	}
 
-	/** Инициализирует массив описаний полей динамической формы (демо-набор всех типов контролов) */
+	/** Инициализирует массив описаний полей динамической формы */
 	public initFields() {
 		this.fields = [
-			// Группа кнопок "Сохранить" / "Отмена" (controlType: 'group')
+			// Кнопка "Сохранить"
 			{
-				controlType: 'group',
-				fieldName: 'buttonsGroup',
-				name: 'buttonsGroup',
-				label: 'Действия',
-				control: new FormControl(''),
-				classList: ['form__field-group-buttons'],
-				fields: [
-					// Кнопка "Сохранить" (controlType: 'button')
-					{
-						controlType: 'button',
-						label: 'Сохранить',
-						control: new FormControl(),
-						classList: ['btn-save'],
-						onClick: () => this.onSave(),
-					},
-					// Кнопка "Отмена" (controlType: 'button')
-					{
-						controlType: 'button',
-						label: 'Отмена',
-						control: new FormControl(),
-						classList: ['btn-cancel'],
-						onClick: () => this.onCancel(),
-					},
-				],
+				controlType: 'button',
+				label: 'Сохранить',
+				control: new FormControl(),
+				classList: ['btn-save'],
+				onClick: () => this.onSave(),
 			},
-			// Кнопка "Отправить" (controlType: 'button')
+			// Кнопка "Отмена"
+			{
+				controlType: 'button',
+				label: 'Отмена',
+				control: new FormControl(),
+				classList: ['btn-cancel'],
+				onClick: () => this.onCancel(),
+			},
+			// Кнопка "Отправить"
 			{
 				controlType: 'button',
 				label: 'Отправить',
@@ -202,7 +193,7 @@ export class DynamicFormComponent implements OnInit {
 				classList: ['form__field-button'],
 				onClick: () => this.onSubmited(),
 			},
-			// Текстовое поле (controlType: 'text')
+			// Текстовое поле
 			{
 				control: new FormControl('Мое текстовое поле', [Validators.required]),
 				fieldName: 'textField',
@@ -211,7 +202,7 @@ export class DynamicFormComponent implements OnInit {
 				label: 'Текстовое поле (text)',
 				placeholder: 'Введите текст'
 			},
-			// Многострочное текстовое поле (controlType: 'textarea')
+			// Многострочное текстовое поле
 			{
 				control: new FormControl('Многострочный текст\nВторая строка', [Validators.required]),
 				fieldName: 'textareaField',
@@ -220,7 +211,7 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'textarea',
 				label: 'Многострочное (textarea)',
 			},
-			// Числовое поле (controlType: 'number')
+			// Числовое поле
 			{
 				control: new FormControl(12345, [Validators.required, Validators.pattern(/^-?\d*\.?\d*$/)]),
 				fieldName: 'numberField',
@@ -228,7 +219,7 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'number',
 				label: 'Число (number)',
 			},
-			// Поле пароля (controlType: 'password')
+			// Поле пароля
 			{
 				control: new FormControl('secret123', [Validators.required]),
 				fieldName: 'passwordField',
@@ -237,7 +228,7 @@ export class DynamicFormComponent implements OnInit {
 				label: 'Пароль (password)',
 				canShowPassword: true
 			},
-			// Email-поле (controlType: 'email')
+			// Email-поле
 			{
 				control: new FormControl('testexamplecom', [Validators.required, Validators.email]),
 				fieldName: 'emailField',
@@ -245,7 +236,7 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'email',
 				label: 'Email (email)',
 			},
-			// Чекбокс (controlType: 'checkbox')
+			// Чекбокс
 			{
 				control: new FormControl(true),
 				fieldName: 'checkboxField',
@@ -253,7 +244,7 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'checkbox',
 				label: 'Согласие (checkbox)',
 			},
-			// Выпадающий список (controlType: 'select')
+			// Выпадающий список
 			{
 				control: new FormControl('val2'),
 				fieldName: 'selectField',
@@ -266,7 +257,7 @@ export class DynamicFormComponent implements OnInit {
 					{ value: 'val3', name: 'Вариант 3' }
 				]
 			},
-			// Радиокнопки (controlType: 'radio')
+			// Радиокнопки
 			{
 				control: new FormControl('radio1'),
 				fieldName: 'radioField',
@@ -278,7 +269,7 @@ export class DynamicFormComponent implements OnInit {
 					{ value: 'radio2', name: 'Нет' }
 				]
 			},
-			// Поле выбора даты (controlType: 'date')
+			// Поле выбора даты
 			{
 				control: new FormControl(new Date(), [Validators.required]),
 				fieldName: 'dateField',
@@ -287,7 +278,7 @@ export class DynamicFormComponent implements OnInit {
 				label: 'Дата (date)',
 				placeholder: 'Выберите дату'
 			},
-			// Вложенная группа полей (controlType: 'group')
+			// Вложенная группа полей
 			{
 				control: new FormControl(''),
 				fieldName: 'groupField',
@@ -295,7 +286,6 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'group',
 				label: 'Группа (group)',
 				fields: [
-					// Вложенное текстовое поле (controlType: 'text')
 					{
 						control: new FormControl('Вложенное поле 1'),
 						fieldName: 'nested1',
@@ -305,7 +295,7 @@ export class DynamicFormComponent implements OnInit {
 					}
 				]
 			},
-			// Статичный label-текст (controlType: 'label')
+			// Статичный label-текст
 			{
 				control: new FormControl(''),
 				fieldName: 'labelField',
@@ -313,9 +303,9 @@ export class DynamicFormComponent implements OnInit {
 				controlType: 'label',
 				label: 'Это просто текст (label)',
 			},
-			// Поле с автодополнением (controlType: 'autocomplete')
+			// Поле с автодополнением
 			{
-				control: new FormControl('', [Validators.required]),
+				control: new FormControl(''),
 				fieldName: 'autocompleteField',
 				name: 'autocompleteField',
 				controlType: 'autocomplete',
@@ -326,7 +316,7 @@ export class DynamicFormComponent implements OnInit {
 					{ value: '3', name: 'Казань' }
 				]
 			},
-			// Поле выбора даты и времени (controlType: 'datetimepicker')
+			// Поле выбора даты и времени
 			{
 				control: new FormControl(new Date()),
 				fieldName: 'datetimeField',
