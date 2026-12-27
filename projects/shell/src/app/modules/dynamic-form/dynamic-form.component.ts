@@ -284,7 +284,6 @@ export class DynamicFormComponent implements OnInit {
 				name: 'passwordField',
 				controlType: 'password',
 				label: 'Пароль (password)',
-				canShowPassword: true,
 				defaultValue: 'secret123',
 				validators: [Validators.required],
 			},
