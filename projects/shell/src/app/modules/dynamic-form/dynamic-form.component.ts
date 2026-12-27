@@ -48,26 +48,31 @@ export class DynamicFormComponent implements OnInit {
 		additionalPermissions: 'additionalPermissions',
 	};
 
-	/** Описания полей с контролами, привязанными к passportFormMaterial, passportFormZorro (Material/NG-ZORRO). */
-	public fieldsMaterial: Array<IFieldModel> = [];
-	public fieldsZorro: Array<IFieldModel> = [];
-
-	/** Форма паспортных данных для колонок Material и NG-ZORRO. */
-	public passportFormMaterial!: FormGroup;
-	public passportFormZorro!: FormGroup;
-
-	/** Состояние формы: флаг, что была попытка отправки (для показа ошибок). */
-	public formState: FormState = { submitted: false };
-
 	/** Форма для колонки «Исходник HTML» (нативные элементы). */
 	public demoForm!: FormGroup<DemoForm>;
 
 	/** Описания полей с контролами, привязанными к demoForm. */
 	public demoFields: Array<IFieldModel> = [];
 
+	/** Описания полей с контролами, привязанными к passportFormMaterial, passportFormZorro, passportFormPrime . */
+	public fieldsMaterial: Array<IFieldModel> = [];
+	public fieldsZorro: Array<IFieldModel> = [];
+	public fieldsPrime: Array<IFieldModel> = [];
+
+	/** Форма паспортных данных для колонок Material и NG-ZORRO. */
+	public passportFormMaterial!: FormGroup;
+	public passportFormZorro!: FormGroup;
+	public passportFormPrime!: FormGroup;
+
+	/** Состояние формы: флаг, что была попытка отправки (для показа ошибок). */
+	public formState: FormState = { submitted: false };
+	public formStateMaterial: FormState = { submitted: false };
+	public formStateZorro: FormState = { submitted: false };
+	public formStatePrime: FormState = { submitted: false };
+
 	constructor(private fb: FormBuilder) {}
 
-	/** Инициализация: строит поля, passportFormMaterial, passportFormZorro, demoForm и demoFields. */
+	/** Инициализация: строит поля, passportFormMaterial, passportFormZorro, passportFormPrime, demoForm и demoFields. */
 	ngOnInit(): void {
 		const configs = this.getFieldConfigs();
 
@@ -80,19 +85,29 @@ export class DynamicFormComponent implements OnInit {
 			this.demoForm
 		);
 
+		//=========================================
+		// passportFormMaterial: контролы создаются из конфига
 		this.fieldsMaterial = this.buildFields(configs, (cfg) =>
 			new FormControl(cfg.defaultValue ?? null, cfg.validators)
 		);
 
-		// passportFormMaterial: контролы создаются из конфига
 		this.passportFormMaterial = this.buildFormGroup(this.fieldsMaterial);
 
+		//========================================
+		// passportFormZorro: контролы создаются из конфига
 		this.fieldsZorro = this.buildFields(configs, (cfg) =>
 			new FormControl(cfg.defaultValue ?? null, cfg.validators)
 		);
 
-		// passportFormZorro
 		this.passportFormZorro = this.buildFormGroup(this.fieldsZorro);
+
+		//========================================
+		// passportFormPrime: контролы создаются из конфига
+		this.fieldsPrime = this.buildFields(configs, (cfg) =>
+			new FormControl(cfg.defaultValue ?? null, cfg.validators)
+		);
+
+		this.passportFormPrime = this.buildFormGroup(this.fieldsPrime);
 	}
 
 	/**
@@ -203,9 +218,15 @@ export class DynamicFormComponent implements OnInit {
 
 	/** Отправка passportFormMaterial: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSubmited(): void {
-		if (this.passportFormMaterial.invalid) {
-			this.formState.submitted = true;
+		if (this.passportFormMaterial.invalid || this.passportFormZorro.invalid || this.passportFormPrime.invalid) {
+			this.formStateMaterial.submitted = true;
+			this.formStateZorro.submitted = true;
+			this.formStatePrime.submitted = true;
+
 			this.passportFormMaterial.markAllAsTouched();
+
+			console.log('Форма invalid');
+
 			return;
 		}
 		console.log('Форма отправлена', this.passportFormMaterial.value);
@@ -213,9 +234,15 @@ export class DynamicFormComponent implements OnInit {
 
 	/** Сохранение passportFormMaterial: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSave(): void {
-		if (this.passportFormMaterial.invalid) {
-			this.formState.submitted = true;
+		if (this.passportFormMaterial.invalid || this.passportFormZorro.invalid || this.passportFormPrime.invalid) {
+			this.formStateMaterial.submitted = true;
+			this.formStateZorro.submitted = true;
+			this.formStatePrime.submitted = true;
+
 			this.passportFormMaterial.markAllAsTouched();
+
+			console.log('Не сохранено');
+
 			return;
 		}
 		console.log('Сохранить', this.passportFormMaterial.value);
@@ -229,8 +256,16 @@ export class DynamicFormComponent implements OnInit {
 	/** Сбрасывает demoForm, passportFormMaterial и флаг submitted. */
 	private resetAll(): void {
 		this.demoForm.reset();
+
 		this.passportFormMaterial.reset();
-		this.formState.submitted = false;
+		this.passportFormZorro.reset();
+		this.passportFormPrime.reset();
+
+		this.formStateMaterial.submitted = false;
+		this.formStateZorro.submitted = false;
+		this.formStatePrime.submitted = false;
+
+		console.log('Сброс');
 	}
 
 	/**
@@ -239,6 +274,7 @@ export class DynamicFormComponent implements OnInit {
 	 */
 	private getFieldConfigs(): Array<FieldConfig> {
 		return [
+
 			// Кнопка «Сохранить»
 			{
 				controlType: 'button',
