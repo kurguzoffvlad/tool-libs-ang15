@@ -1,181 +1,323 @@
-<div class="source-column">
-	<h4 class="title">Исходник HTML</h4>
+<div class="columns">
+	<!-- Исходник HTML -->
+	<div class="column">
+		<h4 class="title">Исходник HTML</h4>
 
-	<form [formGroup]="demoForm" (ngSubmit)="onSubmit()" class="demo-form">
-		<div *ngFor="let field of demoFields"
-			 [ngSwitch]="field.controlType"
-			 class="form__field {{ field.classList ? field.classList.join(' ') : '' }}">
+		<form [formGroup]="demoForm" (ngSubmit)="onSubmit()" class="demo-form">
+			<ng-template #renderField let-field>
+				<ng-container [ngSwitch]="field.controlType">
+					<!-- button — без обёртки .form__field -->
+					<button *ngSwitchCase="'button'"
+							type="button"
+							[class]="field.classList ? field.classList.join(' ') : ''"
+							(click)="field.onClick && field.onClick($event)">
+						{{ field.label }}
+					</button>
 
-			<!-- button -->
-			<button *ngSwitchCase="'button'"
-					type="button"
-					[class]="field.classList ? field.classList.join(' ') : ''"
-					(click)="field.onClick && field.onClick($event)">
-				{{ field.label }}
-			</button>
+					<!-- остальные поля — в обёртке .form__field -->
+					<div *ngSwitchDefault class="form__field {{ field.classList ? field.classList.join(' ') : '' }}">
 
-			<!-- text -->
-			<label *ngSwitchCase="'text'" class="form__label">
-				{{ field.label }}
-				<input type="text"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!"
-					   [placeholder]="field.placeholder ?? ''">
-				<span class="form__error"
-					  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
-					Поле обязательно
-				</span>
-			</label>
+						<!-- group -->
+						<div *ngSwitchCase="'group'" class="group-field">
+							<label class="form__label">{{ field.label }}</label>
+							<div class="group-field__body group-field__body--buttons">
+								<ng-container *ngFor="let sub of field.fields">
+									<ng-container *ngTemplateOutlet="renderField; context: { $implicit: sub }"></ng-container>
+								</ng-container>
+							</div>
+						</div>
+						<!-- text -->
+						<label *ngSwitchCase="'text'" class="form__label">
+							{{ field.label }}
+							<input type="text"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!"
+								   [placeholder]="field.placeholder ?? ''">
+							<span class="form__error"
+								  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+								Поле обязательно
+							</span>
+						</label>
 
-			<!-- textarea -->
-			<label *ngSwitchCase="'textarea'" class="form__label">
-				{{ field.label }}
-				<textarea class="form__input form__textarea full-width"
-						  [formControlName]="field.fieldName!"></textarea>
-				<span class="form__error"
-					  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
-					Поле обязательно
-				</span>
-			</label>
+						<!-- textarea -->
+						<label *ngSwitchCase="'textarea'" class="form__label">
+							{{ field.label }}
+							<textarea class="form__input form__textarea full-width"
+									  [formControlName]="field.fieldName!"></textarea>
+							<span class="form__error"
+								  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+								Поле обязательно
+							</span>
+						</label>
 
-			<!-- number -->
-			<label *ngSwitchCase="'number'" class="form__label">
-				{{ field.label }}
-				<input type="number"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!">
-				<span class="form__error"
-					  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
-					Поле обязательно
-				</span>
-			</label>
+						<!-- number -->
+						<label *ngSwitchCase="'number'" class="form__label">
+							{{ field.label }}
+							<input type="number"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!">
+							<span class="form__error"
+								  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+								Поле обязательно
+							</span>
+						</label>
 
-			<!-- password -->
-			<label *ngSwitchCase="'password'" class="form__label">
-				{{ field.label }}
-				<input type="password"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!">
-				<span class="form__error"
-					  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
-					Поле обязательно
-				</span>
-			</label>
+						<!-- password -->
+						<label *ngSwitchCase="'password'" class="form__label">
+							{{ field.label }}
+							<input type="password"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!">
+							<span class="form__error"
+								  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+								Поле обязательно
+							</span>
+						</label>
 
-			<!-- email -->
-			<label *ngSwitchCase="'email'" class="form__label">
-				{{ field.label }}
-				<input type="email"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!">
-				<span class="form__error"
-					  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
-					<span *ngIf="field.control.hasError('required')">Email обязателен</span>
-					<span *ngIf="field.control.hasError('email')">Некорректный email</span>
-				</span>
-			</label>
+						<!-- email -->
+						<label *ngSwitchCase="'email'" class="form__label">
+							{{ field.label }}
+							<input type="email"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!">
+							<span class="form__error"
+								  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+								<span *ngIf="field.control.hasError('required')">Email обязателен</span>
+								<span *ngIf="field.control.hasError('email')">Некорректный email</span>
+							</span>
+						</label>
 
-			<!-- checkbox -->
-			<label *ngSwitchCase="'checkbox'" class="form__checkbox">
-				<input type="checkbox" [formControlName]="field.fieldName!">
-				<span>{{ field.label }}</span>
-			</label>
+						<!-- checkbox -->
+						<label *ngSwitchCase="'checkbox'" class="form__checkbox">
+							<input type="checkbox" [formControlName]="field.fieldName!">
+							<span>{{ field.label }}</span>
+						</label>
 
-			<!-- select -->
-			<label *ngSwitchCase="'select'" class="form__label">
-				{{ field.label }}
-				<select class="form__input full-width" [formControlName]="field.fieldName!">
-					<option *ngFor="let opt of field.options" [value]="opt.value">{{ opt.name }}</option>
-				</select>
-			</label>
+						<!-- select -->
+						<label *ngSwitchCase="'select'" class="form__label">
+							{{ field.label }}
+							<select class="form__input full-width" [formControlName]="field.fieldName!">
+								<option *ngFor="let opt of field.options" [value]="opt.value">{{ opt.name }}</option>
+							</select>
+						</label>
 
-			<!-- radio -->
-			<div *ngSwitchCase="'radio'" class="radio-field">
-				<label class="form__label">{{ field.label }}</label>
-				<div class="form__radio-group">
-					<label *ngFor="let opt of field.options" class="form__radio">
-						<input type="radio"
-							   [formControlName]="field.fieldName!"
-							   [value]="opt.value">
-						<span>{{ opt.name }}</span>
-					</label>
-				</div>
-			</div>
+						<!-- radio -->
+						<div *ngSwitchCase="'radio'" class="radio-field">
+							<label class="form__label">{{ field.label }}</label>
+							<div class="form__radio-group">
+								<label *ngFor="let opt of field.options" class="form__radio">
+									<input type="radio"
+										   [formControlName]="field.fieldName!"
+										   [value]="opt.value">
+									<span>{{ opt.name }}</span>
+								</label>
+							</div>
+						</div>
 
-			<!-- date -->
-			<label *ngSwitchCase="'date'" class="form__label">
-				{{ field.label }}
-				<input type="date"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!">
-			</label>
+						<!-- date -->
+						<label *ngSwitchCase="'date'" class="form__label">
+							{{ field.label }}
+							<input type="date"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!">
+						</label>
 
-			<!-- group -->
-			<div *ngSwitchCase="'group'" class="group-field">
-				<label class="form__label">{{ field.label }}</label>
-				<div [formGroupName]="field.fieldName!">
-					<label *ngFor="let sub of field.fields" class="form__label">
-						{{ sub.label }}
+						<!-- label -->
+						<p *ngSwitchCase="'label'" class="static-label">{{ field.label }}</p>
+
+						<!-- autocomplete -->
+						<label *ngSwitchCase="'autocomplete'" class="form__label">
+							{{ field.label }}
+							<input type="text"
+								   class="form__input full-width"
+								   [attr.list]="'autocomplete-list-' + field.fieldName"
+								   [formControlName]="field.fieldName!">
+							<datalist [id]="'autocomplete-list-' + field.fieldName">
+								<option *ngFor="let opt of field.options" [value]="opt.name"></option>
+							</datalist>
+						</label>
+
+						<!-- datetimepicker -->
+						<label *ngSwitchCase="'datetimepicker'" class="form__label">
+							{{ field.label }}
+							<input type="datetime-local"
+								   class="form__input full-width"
+								   [formControlName]="field.fieldName!">
+						</label>
+					</div>
+				</ng-container>
+			</ng-template>
+
+			<div *ngFor="let field of demoFields" class="form__field {{ field.classList ? field.classList.join(' ') : '' }}">
+				<ng-container [ngSwitch]="field.controlType">
+					<!-- group -->
+					<div *ngSwitchCase="'group'" class="group-field">
+						<label class="form__label">{{ field.label }}</label>
+						<div class="group-field__body group-field__body--buttons">
+							<ng-container *ngFor="let sub of field.fields">
+								<ng-container *ngTemplateOutlet="renderField; context: { $implicit: sub }"></ng-container>
+							</ng-container>
+						</div>
+					</div>
+
+					<!-- button -->
+					<button *ngSwitchCase="'button'"
+							type="button"
+							[class]="field.classList ? field.classList.join(' ') : ''"
+							(click)="field.onClick && field.onClick($event)">
+						{{ field.label }}
+					</button>
+
+					<!-- text -->
+					<label *ngSwitchCase="'text'" class="form__label">
+						{{ field.label }}
 						<input type="text"
 							   class="form__input full-width"
-							   [formControlName]="sub.fieldName!">
+							   [formControlName]="field.fieldName!"
+							   [placeholder]="field.placeholder ?? ''">
+						<span class="form__error"
+							  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+							Поле обязательно
+						</span>
 					</label>
-				</div>
+
+					<!-- textarea -->
+					<label *ngSwitchCase="'textarea'" class="form__label">
+						{{ field.label }}
+						<textarea class="form__input form__textarea full-width"
+								  [formControlName]="field.fieldName!"></textarea>
+						<span class="form__error"
+							  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+							Поле обязательно
+						</span>
+					</label>
+
+					<!-- number -->
+					<label *ngSwitchCase="'number'" class="form__label">
+						{{ field.label }}
+						<input type="number"
+							   class="form__input full-width"
+							   [formControlName]="field.fieldName!">
+						<span class="form__error"
+							  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+							Поле обязательно
+						</span>
+					</label>
+
+					<!-- password -->
+					<label *ngSwitchCase="'password'" class="form__label">
+						{{ field.label }}
+						<input type="password"
+							   class="form__input full-width"
+							   [formControlName]="field.fieldName!">
+						<span class="form__error"
+							  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+							Поле обязательно
+						</span>
+					</label>
+
+					<!-- email -->
+					<label *ngSwitchCase="'email'" class="form__label">
+						{{ field.label }}
+						<input type="email"
+							   class="form__input full-width"
+							   [formControlName]="field.fieldName!">
+						<span class="form__error"
+							  *ngIf="field.control.invalid && (field.control.touched || formState.submitted)">
+							<span *ngIf="field.control.hasError('required')">Email обязателен</span>
+							<span *ngIf="field.control.hasError('email')">Некорректный email</span>
+						</span>
+					</label>
+
+					<!-- checkbox -->
+					<label *ngSwitchCase="'checkbox'" class="form__checkbox">
+						<input type="checkbox" [formControlName]="field.fieldName!">
+						<span>{{ field.label }}</span>
+					</label>
+
+					<!-- select -->
+					<label *ngSwitchCase="'select'" class="form__label">
+						{{ field.label }}
+						<select class="form__input full-width" [formControlName]="field.fieldName!">
+							<option *ngFor="let opt of field.options" [value]="opt.value">{{ opt.name }}</option>
+						</select>
+					</label>
+
+					<!-- radio -->
+					<div *ngSwitchCase="'radio'" class="radio-field">
+						<label class="form__label">{{ field.label }}</label>
+						<div class="form__radio-group">
+							<label *ngFor="let opt of field.options" class="form__radio">
+								<input type="radio"
+									   [formControlName]="field.fieldName!"
+									   [value]="opt.value">
+								<span>{{ opt.name }}</span>
+							</label>
+						</div>
+					</div>
+
+					<!-- date -->
+					<label *ngSwitchCase="'date'" class="form__label">
+						{{ field.label }}
+						<input type="date"
+							   class="form__input full-width"
+							   [formControlName]="field.fieldName!">
+					</label>
+
+					<!-- label -->
+					<p *ngSwitchCase="'label'" class="static-label">{{ field.label }}</p>
+
+					<!-- autocomplete -->
+					<label *ngSwitchCase="'autocomplete'" class="form__label">
+						{{ field.label }}
+						<input type="text"
+							   class="form__input full-width"
+							   [attr.list]="'autocomplete-list-' + field.fieldName"
+							   [formControlName]="field.fieldName!">
+						<datalist [id]="'autocomplete-list-' + field.fieldName">
+							<option *ngFor="let opt of field.options" [value]="opt.name"></option>
+						</datalist>
+					</label>
+
+					<!-- datetimepicker -->
+					<label *ngSwitchCase="'datetimepicker'" class="form__label">
+						{{ field.label }}
+						<input type="datetime-local"
+							   class="form__input full-width"
+							   [formControlName]="field.fieldName!">
+					</label>
+				</ng-container>
 			</div>
+		</form>
+	</div>
 
-			<!-- label -->
-			<p *ngSwitchCase="'label'" class="static-label">{{ field.label }}</p>
+	<!-- Material -->
+	<div class="column">
+		<h4 class="title">Material</h4>
+		<form [formGroup]="passportFormMaterial">
+			<div class="form-grid">
+				<dynamic-form-mat [form]="passportFormMaterial" [fields]="fieldsMaterial" [state]="formStateMaterial"></dynamic-form-mat>
+			</div>
+		</form>
+	</div>
 
-			<!-- autocomplete (нативный datalist) -->
-			<label *ngSwitchCase="'autocomplete'" class="form__label">
-				{{ field.label }}
-				<input type="text"
-					   class="form__input full-width"
-					   [attr.list]="'autocomplete-list-' + field.fieldName"
-					   [formControlName]="field.fieldName!">
-				<datalist [id]="'autocomplete-list-' + field.fieldName">
-					<option *ngFor="let opt of field.options" [value]="opt.name"></option>
-				</datalist>
-			</label>
+	<!-- NG-ZORRO -->
+	<div class="column">
+		<h4 class="title">NG-ZORRO</h4>
+		<form [formGroup]="passportFormZorro">
+			<div class="form-grid">
+				<dynamic-form-ngz [form]="passportFormZorro" [fields]="fieldsZorro" [state]="formStateZorro"></dynamic-form-ngz>
+			</div>
+		</form>
+	</div>
 
-			<!-- datetimepicker (нативный datetime-local) -->
-			<label *ngSwitchCase="'datetimepicker'" class="form__label">
-				{{ field.label }}
-				<input type="datetime-local"
-					   class="form__input full-width"
-					   [formControlName]="field.fieldName!">
-			</label>
-		</div>
-	</form>
-</div>
-
-<!-- Паспортные данные — как было -->
-<div>
-	<h4 class="title">Material</h4>
-
-	<form [formGroup]="passportFormMaterial">
-		<div class="form-grid">
-			<dynamic-form-mat [form]="passportFormMaterial" [fields]="fieldsMaterial" [state]="formStateMaterial"></dynamic-form-mat>
-		</div>
-	</form>
-</div>
-
-<div>
-	<h4 class="title">NG-ZORRO</h4>
-
-	<form [formGroup]="passportFormZorro">
-		<div class="form-grid">
-			<dynamic-form-ngz [form]="passportFormZorro" [fields]="fieldsZorro" [state]="formStateZorro"></dynamic-form-ngz>
-		</div>
-	</form>
-</div>
-
-<div>
-	<h4 class="title">PRIME-NG</h4>
-
-	<form [formGroup]="passportFormPrime">
-		<div class="form-grid">
-			<dynamic-form-prime [form]="passportFormPrime" [fields]="fieldsPrime" [state]="formStatePrime"></dynamic-form-prime>
-		</div>
-	</form>
+	<!-- PRIME-NG -->
+	<div class="column">
+		<h4 class="title">PRIME-NG</h4>
+		<form [formGroup]="passportFormPrime">
+			<div class="form-grid">
+				<dynamic-form-prime [form]="passportFormPrime" [fields]="fieldsPrime" [state]="formStatePrime"></dynamic-form-prime>
+			</div>
+		</form>
+	</div>
 </div>

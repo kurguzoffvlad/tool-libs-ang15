@@ -1,19 +1,38 @@
 :host {
-	display: flex;
-	justify-content: center;
+	display: block;
+
+	.columns {
+		display: flex;
+		gap: 24px;
+		align-items: flex-start;
+		justify-content: center;
+		flex-wrap: wrap;
+		padding: 16px;
+	}
+
+	.column {
+		display: flex;
+		flex-direction: column;
+		min-width: 360px;
+		flex: 1 1 360px;
+		max-width: 480px;
+	}
+
+	.title {
+		margin: 0 0 8px;
+		font-size: 16px;
+	}
 
 	form {
-		margin: 10px;
-		padding: 10px;
+		margin: 0 0 16px;
+		padding: 12px;
 		font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 		background: #ffffff;
 		border-radius: 12px;
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 	}
 
-	.source-column .demo-form {
-		width: 360px;
-
+	.demo-form {
 		.form__field {
 			display: block;
 			width: 100%;
@@ -47,11 +66,6 @@
 				outline: none;
 				border-color: #3b82f6;
 				box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
-			}
-
-			&:disabled {
-				background: #f3f4f6;
-				color: #9ca3af;
 			}
 		}
 
@@ -90,6 +104,27 @@
 			gap: 6px;
 		}
 
+		.group-field__body {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			padding-left: 12px;
+			border-left: 2px solid #e5e7eb;
+		}
+
+		.group-field__body--buttons {
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+			padding-left: 0;
+			border-left: none;
+
+			> * {
+				flex: 0 0 auto;
+				margin-bottom: 0;
+			}
+		}
+
 		.static-label {
 			color: #666;
 			margin: 4px 0;
@@ -100,48 +135,42 @@
 			color: #dc2626;
 			min-height: 14px;
 		}
-	}
 
-	button {
-		cursor: pointer;
-		font-size: 14px;
-		font-weight: 600;
-		border: none;
-		border-radius: 8px;
-		padding: 10px 16px;
-	}
+		button {
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 600;
+			border: none;
+			border-radius: 8px;
+			padding: 10px 16px;
+			background: #3b82f6;
+			color: #fff;
+			transition: background .15s;
 
-	::ng-deep {
-		/* Сохранить + Отмена — в одну строку */
-		.form__field:has(.btn-save) {
-			display: inline-block !important;
-			width: calc(50% - 6px) !important;
-			margin-right: 12px !important;
-			margin-bottom: 0 !important;
+			&:hover {
+				background: #2563eb;
+			}
 		}
 
-		.form__field:has(.btn-cancel) {
-			display: inline-block !important;
-			width: calc(50% - 6px) !important;
-			margin-bottom: 0 !important;
+		.btn-save {
+			background: #16a34a;
+
+			&:hover {
+				background: #15803d;
+			}
 		}
 
-		.form__field:has(.btn-save) button,
-		.form__field:has(.btn-cancel) button {
+		.btn-cancel {
+			background: #e5e7eb;
+			color: #1f2328;
+
+			&:hover {
+				background: #d1d5db;
+			}
+		}
+
+		.form__field-button {
 			width: 100%;
 		}
-
-		/* Отправить — на новой строке, на всю ширину */
-		.form__field:has(.form__field-button) {
-			display: block !important;
-			width: 100% !important;
-			margin-top: 12px !important;
-		}
-
-		.form__field:has(.form__field-button) button {
-			width: 100%;
-		}
-
-		mat-form-field .mat-mdc-form-field-subscript-wrapper {height: 10px}
 	}
 }
