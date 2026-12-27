@@ -5,7 +5,7 @@ import { FormState, IFieldModel } from 'tool-dynamic-form-ang15';
 import { ContactForm, DemoForm } from './contact-form.interface';
 
 /**
- * Описание одного поля формы — единый источник истины для passportForm и demoForm.
+ * Описание одного поля формы — единый источник истины для passportFormMaterial, passportFormZorro и demoForm.
  * Наследует все свойства IFieldModel, кроме `control` (контрол создаётся отдельно).
  */
 type FieldConfig = Omit<IFieldModel, 'control' | 'fields'> & {
@@ -48,11 +48,13 @@ export class DynamicFormComponent implements OnInit {
 		additionalPermissions: 'additionalPermissions',
 	};
 
-	/** Описания полей с контролами, привязанными к passportForm (Material/NG-ZORRO). */
-	public fields: Array<IFieldModel> = [];
+	/** Описания полей с контролами, привязанными к passportFormMaterial, passportFormZorro (Material/NG-ZORRO). */
+	public fieldsMaterial: Array<IFieldModel> = [];
+	public fieldsZorro: Array<IFieldModel> = [];
 
 	/** Форма паспортных данных для колонок Material и NG-ZORRO. */
-	public passportForm!: FormGroup;
+	public passportFormMaterial!: FormGroup;
+	public passportFormZorro!: FormGroup;
 
 	/** Состояние формы: флаг, что была попытка отправки (для показа ошибок). */
 	public formState: FormState = { submitted: false };
@@ -65,23 +67,32 @@ export class DynamicFormComponent implements OnInit {
 
 	constructor(private fb: FormBuilder) {}
 
-	/** Инициализация: строит поля, passportForm, demoForm и demoFields. */
+	/** Инициализация: строит поля, passportFormMaterial, passportFormZorro, demoForm и demoFields. */
 	ngOnInit(): void {
 		const configs = this.getFieldConfigs();
 
-		// passportForm: контролы создаются из конфига
-		this.fields = this.buildFields(configs, (cfg) =>
-			new FormControl(cfg.defaultValue ?? null, cfg.validators)
-		);
-		this.passportForm = this.buildFormGroup(this.fields);
-
 		// demoForm: контролы создаются через FormBuilder, demoFields ссылаются на них
 		this.demoForm = this.buildDemoForm();
+
 		this.demoFields = this.buildFields(
 			configs,
 			(cfg) => this.demoForm.get(cfg.fieldName!) as FormControl,
 			this.demoForm
 		);
+
+		this.fieldsMaterial = this.buildFields(configs, (cfg) =>
+			new FormControl(cfg.defaultValue ?? null, cfg.validators)
+		);
+
+		// passportFormMaterial: контролы создаются из конфига
+		this.passportFormMaterial = this.buildFormGroup(this.fieldsMaterial);
+
+		this.fieldsZorro = this.buildFields(configs, (cfg) =>
+			new FormControl(cfg.defaultValue ?? null, cfg.validators)
+		);
+
+		// passportFormZorro
+		this.passportFormZorro = this.buildFormGroup(this.fieldsZorro);
 	}
 
 	/**
@@ -190,24 +201,24 @@ export class DynamicFormComponent implements OnInit {
 		}
 	}
 
-	/** Отправка passportForm: если невалидна — показывает ошибки, иначе логирует значение. */
+	/** Отправка passportFormMaterial: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSubmited(): void {
-		if (this.passportForm.invalid) {
+		if (this.passportFormMaterial.invalid) {
 			this.formState.submitted = true;
-			this.passportForm.markAllAsTouched();
+			this.passportFormMaterial.markAllAsTouched();
 			return;
 		}
-		console.log('Форма отправлена', this.passportForm.value);
+		console.log('Форма отправлена', this.passportFormMaterial.value);
 	}
 
-	/** Сохранение passportForm: если невалидна — показывает ошибки, иначе логирует значение. */
+	/** Сохранение passportFormMaterial: если невалидна — показывает ошибки, иначе логирует значение. */
 	onSave(): void {
-		if (this.passportForm.invalid) {
+		if (this.passportFormMaterial.invalid) {
 			this.formState.submitted = true;
-			this.passportForm.markAllAsTouched();
+			this.passportFormMaterial.markAllAsTouched();
 			return;
 		}
-		console.log('Сохранить', this.passportForm.value);
+		console.log('Сохранить', this.passportFormMaterial.value);
 	}
 
 	/** Отмена: сбрасывает обе формы и состояние отправки. */
@@ -215,10 +226,10 @@ export class DynamicFormComponent implements OnInit {
 		this.resetAll();
 	}
 
-	/** Сбрасывает demoForm, passportForm и флаг submitted. */
+	/** Сбрасывает demoForm, passportFormMaterial и флаг submitted. */
 	private resetAll(): void {
 		this.demoForm.reset();
-		this.passportForm.reset();
+		this.passportFormMaterial.reset();
 		this.formState.submitted = false;
 	}
 

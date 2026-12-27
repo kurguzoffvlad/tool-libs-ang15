@@ -152,18 +152,18 @@
 <!-- Паспортные данные — как было -->
 <div>
 	<h4 class="title">Material</h4>
-	<form [formGroup]="passportForm">
+	<form [formGroup]="passportFormMaterial">
 		<div class="form-grid">
-			<dynamic-form-mat [form]="passportForm" [fields]="fields" [state]="formState"></dynamic-form-mat>
+			<dynamic-form-mat [form]="passportFormMaterial" [fields]="fieldsMaterial" [state]="formState"></dynamic-form-mat>
 		</div>
 	</form>
 </div>
 
 <div>
 	<h4 class="title">NG-ZORRO</h4>
-	<form [formGroup]="passportForm">
+	<form [formGroup]="passportFormZorro">
 		<div class="form-grid">
-			<dynamic-form-ngz [form]="passportForm" [fields]="fields" [state]="formState"></dynamic-form-ngz>
+			<dynamic-form-ngz [form]="passportFormZorro" [fields]="fieldsZorro" [state]="formState"></dynamic-form-ngz>
 		</div>
 	</form>
 </div>
